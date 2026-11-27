@@ -1,5 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import ServicesClient from "./ServicesClient";
+import JsonLd from "@/components/public/JsonLd";
+import { absoluteUrl, BUSINESS_ID, itemList } from "@/lib/seo";
 
 // Force Next.js to fetch fresh data dynamically (optional but good for a CMS)
 export const dynamic = "force-dynamic";
@@ -24,8 +26,23 @@ export default async function ServicesPage() {
     backgroundImage: "/services/bg-services.webp",
   };
 
+  const jsonLd = itemList("/services", dbServices.map((service) => ({
+        "@type": "Service",
+        "@id": absoluteUrl(`/services#${service.id}`),
+        name: service.title,
+        description: service.description,
+        url: absoluteUrl(`/services#${service.id}`),
+        ...(service.image
+          ? { image: absoluteUrl(service.image) }
+          : {}),
+        provider: { "@id": BUSINESS_ID },
+        areaServed: { "@type": "City", name: "Abu Dhabi" },
+  })));
+
   return (
-    // 3. Pass the fetched data to the Client Component
-    <ServicesClient heroData={heroData} servicesData={dbServices} />
+    <>
+      <JsonLd data={jsonLd} />
+      <ServicesClient heroData={heroData} servicesData={dbServices} />
+    </>
   );
 }

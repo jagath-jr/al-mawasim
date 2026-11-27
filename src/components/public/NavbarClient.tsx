@@ -3,32 +3,36 @@
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import type { ContactSettings } from "@prisma/client";
 import { usePathname } from 'next/navigation';
 import { Phone, Mail, Clock, Menu, X } from 'lucide-react';
 import gsap from 'gsap';
 
-export default function NavbarClient({ settings }: { settings: any }) {
+export default function NavbarClient({ settings }: { settings: ContactSettings }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  
+
   const pathname = usePathname();
   const isHome = pathname === '/';
-  
+
   const headerRef = useRef<HTMLElement>(null);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
   const lastScrollY = useRef(0);
 
   useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const ctx = gsap.context(() => {
     gsap.fromTo(
       '.nav-item',
-      { opacity: 0, y: -15 },
+      { y: -15 },
       { opacity: 1, y: 0, duration: 0.8, stagger: 0.08, ease: 'power4.out', delay: 0.1 }
     );
+    }, headerRef);
+    return () => ctx.revert();
   }, []);
 
   useEffect(() => {
-    setIsScrolled(window.scrollY > 20);
-
+    const header = headerRef.current;
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
       setIsScrolled(currentScrollY > 20);
@@ -46,8 +50,13 @@ export default function NavbarClient({ settings }: { settings: any }) {
       lastScrollY.current = currentScrollY;
     };
 
+    const frame = window.requestAnimationFrame(handleScroll);
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', handleScroll);
+      gsap.killTweensOf(header);
+    };
   }, [isOpen]);
 
   useEffect(() => {
@@ -57,7 +66,7 @@ export default function NavbarClient({ settings }: { settings: any }) {
         { height: 0, opacity: 0 },
         { height: 'auto', opacity: 1, duration: 0.4, ease: 'power2.out' }
       );
-      
+
       gsap.fromTo(
         '.mobile-nav-item',
         { opacity: 0, x: -20 },
@@ -99,7 +108,7 @@ export default function NavbarClient({ settings }: { settings: any }) {
 
   return (
     <header ref={headerRef} className="w-full font-sans fixed top-0 left-0 z-50 transition-colors duration-300">
-      
+
       {/* Top Bar - Dynamic Data from CMS */}
       <div className="bg-[#1A1A1A] text-[#FDFBF7] text-xs sm:text-sm py-2.5 px-4 lg:px-12 flex flex-col sm:flex-row justify-between items-center gap-2 sm:gap-0 relative z-20 shadow-sm">
         <div className="flex flex-wrap justify-center items-center gap-4 sm:gap-6">
@@ -119,28 +128,28 @@ export default function NavbarClient({ settings }: { settings: any }) {
       </div>
 
       {/* Main Navigation Bar */}
-      <nav 
+      <nav
         className={`py-3 px-6 lg:px-12 flex justify-between items-center transition-all duration-300 relative z-10 ${
-          isTransparent 
-            ? 'border-transparent' 
+          isTransparent
+            ? 'border-transparent'
             : 'border-b border-[#C5A869]/20 shadow-sm'
         }`}
         style={{
-          background: isTransparent 
-            ? 'transparent' 
+          background: isTransparent
+            ? 'transparent'
             : 'linear-gradient(90deg, #FDFBF7 0%, #F5F0E6 100%)'
         }}
       >
-        
-        <div className="flex-shrink-0 lg:w-[200px] nav-item opacity-0">
+
+        <div className="flex-shrink-0 lg:w-[200px] nav-item">
           <Link href="/" className="block transition-colors duration-300">
-            <Image 
+            <Image
               src="/AL MAWASIM LOGO (1).png"
-              alt="Company Logo"
+              alt="Al Mawasim Decor & Curtains"
               width={300}
               height={90}
               className="h-10 sm:h-12 md:h-14 lg:h-16 w-auto transition-all duration-300 scale-[1.35] lg:scale-130 origin-left"
-              priority
+              preload
             />
           </Link>
         </div>
@@ -148,13 +157,13 @@ export default function NavbarClient({ settings }: { settings: any }) {
         <div className="hidden lg:flex flex-1 justify-center items-center gap-8">
           {navLinks.map((link) => {
             const isActive = pathname === link.href;
-            
+
             return (
-              <Link 
+              <Link
                 key={link.name}
-                href={link.href} 
-                className={`nav-item opacity-0 font-medium relative group transition-colors duration-300 py-2 ${
-                  isTransparent 
+                href={link.href}
+                className={`nav-item font-medium relative group transition-colors duration-300 py-2 ${
+                  isTransparent
                     ? isActive ? 'text-white [text-shadow:_0_2px_4px_rgb(0_0_0_/_0.8)]' : 'text-white/90 hover:text-white [text-shadow:_0_2px_4px_rgb(0_0_0_/_0.8)]'
                     : isActive ? 'text-[#1A1A1A] font-semibold' : 'text-[#334155] hover:text-[#C5A869]'
                 }`}
@@ -169,9 +178,9 @@ export default function NavbarClient({ settings }: { settings: any }) {
         </div>
 
         <div className="flex justify-end items-center lg:w-[200px]">
-          <Link 
-            href="/contact" 
-            className={`hidden lg:flex nav-item opacity-0 px-6 py-2.5 rounded-md font-medium shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg active:scale-95 ${
+          <Link
+            href="/contact"
+            className={`hidden lg:flex nav-item px-6 py-2.5 rounded-md font-medium shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg active:scale-95 ${
               isTransparent
                 ? 'bg-white text-[#1A1A1A] hover:bg-gray-100'
                 : 'bg-[#C5A869] text-[#1A1A1A] hover:bg-[#9C7C3E] hover:text-white'
@@ -180,10 +189,14 @@ export default function NavbarClient({ settings }: { settings: any }) {
             Schedule Now
           </Link>
 
-          <button 
-            className={`lg:hidden p-2 focus:outline-none nav-item opacity-0 transition-colors duration-300 ${
-              isTransparent 
-                ? 'text-white drop-shadow-[0_2px_5px_rgba(0,0,0,0.9)]' 
+          <button
+            type="button"
+            aria-label={isOpen ? "Close navigation" : "Open navigation"}
+            aria-expanded={isOpen}
+            aria-controls="mobile-navigation"
+            className={`lg:hidden p-2 focus:outline-none nav-item transition-colors duration-300 ${
+              isTransparent
+                ? 'text-white drop-shadow-[0_2px_5px_rgba(0,0,0,0.9)]'
                 : 'text-[#1A1A1A]'
             }`}
             onClick={() => setIsOpen(!isOpen)}
@@ -194,23 +207,24 @@ export default function NavbarClient({ settings }: { settings: any }) {
       </nav>
 
       {/* Mobile Menu */}
-      <div 
-        ref={mobileMenuRef} 
+      <div
+        id="mobile-navigation"
+        ref={mobileMenuRef}
         className="overflow-hidden bg-[#FDFBF7] border-b border-[#C5A869]/20 lg:hidden shadow-lg absolute w-full"
         style={{ height: 0, opacity: 0 }}
       >
         <div className="flex flex-col items-start px-6 py-6 gap-5">
           {navLinks.map((link) => {
             const isActive = pathname === link.href;
-            
+
             return (
-              <Link 
+              <Link
                 key={link.name}
-                href={link.href} 
+                href={link.href}
                 onClick={() => setIsOpen(false)}
-                className={`mobile-nav-item opacity-0 relative inline-block pb-2 transition-colors group ${
-                  isActive 
-                    ? 'text-[#9C7C3E] font-bold' 
+                className={`mobile-nav-item relative inline-block pb-2 transition-colors group ${
+                  isActive
+                    ? 'text-[#9C7C3E] font-bold'
                     : 'text-[#334155] font-medium hover:text-[#C5A869]'
                 }`}
               >
@@ -221,11 +235,11 @@ export default function NavbarClient({ settings }: { settings: any }) {
               </Link>
             );
           })}
-          
-          <Link 
-            href="/contact" 
+
+          <Link
+            href="/contact"
             onClick={() => setIsOpen(false)}
-            className="mobile-nav-item opacity-0 bg-[#C5A869] text-[#1A1A1A] px-4 py-3 rounded-md font-medium hover:bg-[#9C7C3E] hover:text-white transition-colors text-center mt-4 w-full active:scale-95 shadow-sm"
+            className="mobile-nav-item bg-[#C5A869] text-[#1A1A1A] px-4 py-3 rounded-md font-medium hover:bg-[#9C7C3E] hover:text-white transition-colors text-center mt-4 w-full active:scale-95 shadow-sm"
           >
             Schedule Now
           </Link>

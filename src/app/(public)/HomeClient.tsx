@@ -2,16 +2,16 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
+import Link from "next/link";
+import type { HomeSettings, ContactSettings, ClientLogo, Service } from "@prisma/client";
 import { Mail, Phone, Calculator, Award, Wrench, Palette, Clock } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { sendQuoteEmail } from '@/actions/contact';
 
-if (typeof window !== 'undefined') {
-  gsap.registerPlugin(ScrollTrigger);
-}
 
-export default function HomeClient({ homeSettings, contactSettings, logos, services }: any) {
+export default function HomeClient({ homeSettings, contactSettings, logos, services }: { homeSettings: HomeSettings; contactSettings: ContactSettings; logos: ClientLogo[]; services: Service[] }) {
+  const pageRef = useRef<HTMLDivElement>(null);
   const heroSectionRef = useRef<HTMLElement>(null);
   const heroBgRef = useRef<HTMLDivElement>(null);
   const heroTextRef = useRef<HTMLDivElement>(null);
@@ -45,8 +45,8 @@ export default function HomeClient({ homeSettings, contactSettings, logos, servi
       await sendQuoteEmail(formData);
       setQuoteStatus("success");
       (e.target as HTMLFormElement).reset();
-    } catch (error: any) {
-      if (error.message && error.message.includes("RATE_LIMIT_EXCEEDED")) {
+    } catch (error: unknown) {
+      if (error instanceof Error && error.message.includes("RATE_LIMIT_EXCEEDED")) {
         setQuoteStatus("rate_limited");
       } else {
         setQuoteStatus("error");
@@ -57,18 +57,21 @@ export default function HomeClient({ homeSettings, contactSettings, logos, servi
   };
 
   useEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const ctx = gsap.context(() => {
     // --- HERO ANIMATIONS ---
     if (heroTextRef.current) {
-      gsap.fromTo(heroTextRef.current.children, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.8, stagger: 0.2, ease: 'power3.out', delay: 0.2 });
+      gsap.fromTo(heroTextRef.current.children, { opacity: 1, y: 30 }, { opacity: 1, y: 0, duration: 0.8, stagger: 0.2, ease: 'power3.out', delay: 0.2 });
     }
-    gsap.fromTo(heroFormRef.current, { opacity: 0, x: 50 }, { opacity: 1, x: 0, duration: 0.8, ease: 'power3.out', delay: 0.6 });
+    gsap.fromTo(heroFormRef.current, { opacity: 1, x: 50 }, { opacity: 1, x: 0, duration: 0.8, ease: 'power3.out', delay: 0.6 });
     if (heroBgRef.current && heroSectionRef.current) {
       gsap.to(heroBgRef.current, { yPercent: 50, ease: 'none', scrollTrigger: { trigger: heroSectionRef.current, start: 'top top', end: 'bottom top', scrub: true }});
     }
 
     // --- SERVICES ANIMATIONS ---
     if (servicesSectionRef.current && servicesCardsRef.current.length > 0) {
-      gsap.fromTo(servicesCardsRef.current, { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.8, stagger: 0.2, ease: 'power3.out', scrollTrigger: { trigger: servicesSectionRef.current, start: 'top 75%', toggleActions: 'play none none none' }});
+      gsap.fromTo(servicesCardsRef.current, { opacity: 1, y: 60 }, { opacity: 1, y: 0, duration: 0.8, stagger: 0.2, ease: 'power3.out', scrollTrigger: { trigger: servicesSectionRef.current, start: 'top 75%', toggleActions: 'play none none none' }});
     }
 
 // --- ABOUT & STATS ANIMATIONS ---
@@ -82,13 +85,13 @@ export default function HomeClient({ homeSettings, contactSettings, logos, servi
 
       if (masonryBoxesRef.current.length > 0) {
         const st1 = ScrollTrigger.create({ trigger: aboutSectionRef.current, start: 'top 75%', onEnter: () => {
-          gsap.fromTo(masonryBoxesRef.current, { opacity: 0, scale: 0.9, y: -40 }, { opacity: 1, scale: 1, y: 0, duration: 0.8, stagger: 0.15, ease: 'back.out(1.2)' });
+          gsap.fromTo(masonryBoxesRef.current, { opacity: 1, scale: 0.9, y: -40 }, { opacity: 1, scale: 1, y: 0, duration: 0.8, stagger: 0.15, ease: 'back.out(1.2)' });
         }, once: true });
         scrollTriggers.current.push(st1);
       }
 
       const st2 = ScrollTrigger.create({ trigger: aboutSectionRef.current, start: 'top 75%', onEnter: () => {
-        gsap.fromTo(aboutRightTextRef.current, { opacity: 0, x: 50 }, { opacity: 1, x: 0, duration: 1, ease: 'power3.out' });
+        gsap.fromTo(aboutRightTextRef.current, { opacity: 1, x: 50 }, { opacity: 1, x: 0, duration: 1, ease: 'power3.out' });
       }, once: true });
       scrollTriggers.current.push(st2);
 
@@ -119,7 +122,7 @@ export default function HomeClient({ homeSettings, contactSettings, logos, servi
         const bannerTrigger = document.querySelector('.contact-banner-trigger');
         if (bannerTrigger) {
           const st4 = ScrollTrigger.create({ trigger: bannerTrigger, start: 'top 85%', onEnter: () => {
-            gsap.fromTo(bannerCardsRef.current, { opacity: 0, x: -60 }, { opacity: 1, x: 0, duration: 0.8, stagger: 0.2, ease: 'power3.out' });
+            gsap.fromTo(bannerCardsRef.current, { opacity: 1, x: -60 }, { opacity: 1, x: 0, duration: 0.8, stagger: 0.2, ease: 'power3.out' });
           }, once: true });
           scrollTriggers.current.push(st4);
         }
@@ -128,14 +131,16 @@ export default function HomeClient({ homeSettings, contactSettings, logos, servi
 
     // --- WHY CHOOSE US ANIMATIONS ---
     if (whyChooseSectionRef.current) {
-      gsap.fromTo(whyChooseHeadingRef.current, { opacity: 0, y: -30 }, { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out', scrollTrigger: { trigger: whyChooseSectionRef.current, start: 'top 80%', toggleActions: 'play none none none' }});
+      gsap.fromTo(whyChooseHeadingRef.current, { opacity: 1, y: -30 }, { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out', scrollTrigger: { trigger: whyChooseSectionRef.current, start: 'top 80%', toggleActions: 'play none none none' }});
       if (whyChooseCardsRef.current.length > 0) {
-        gsap.fromTo(whyChooseCardsRef.current, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.8, stagger: 0.15, ease: 'power3.out', scrollTrigger: { trigger: whyChooseSectionRef.current, start: 'top 70%', toggleActions: 'play none none none' }});
+        gsap.fromTo(whyChooseCardsRef.current, { opacity: 1, y: 50 }, { opacity: 1, y: 0, duration: 0.8, stagger: 0.15, ease: 'power3.out', scrollTrigger: { trigger: whyChooseSectionRef.current, start: 'top 70%', toggleActions: 'play none none none' }});
       }
     }
 
     const refreshTimeout = setTimeout(() => { ScrollTrigger.refresh(); }, 100);
     return () => { clearTimeout(refreshTimeout); scrollTriggers.current.forEach(st => st.kill()); };
+    }, pageRef);
+    return () => ctx.revert();
   }, [homeSettings]);
 
   const features = [
@@ -146,11 +151,13 @@ export default function HomeClient({ homeSettings, contactSettings, logos, servi
   ];
 
   return (
-    <div className="w-full flex flex-col font-sans">
+    <div ref={pageRef} className="w-full flex flex-col font-sans">
 
       {/* 1. HERO SECTION */}
       <section ref={heroSectionRef} className="relative w-full min-h-[85vh] flex items-center justify-center overflow-hidden bg-[#111111]">
-        <div ref={heroBgRef} className="absolute -top-[15%] left-0 w-full h-[130%] bg-cover bg-center bg-no-repeat" style={{ backgroundImage: `url('${homeSettings.heroImage}')` }}></div>
+        <div ref={heroBgRef} className="absolute -top-[15%] left-0 w-full h-[130%]" >
+          <Image src={homeSettings.heroImage} alt="" fill sizes="100vw" preload className="object-cover" />
+        </div>
         <div className="absolute inset-0 bg-[#00000079] mix-blend-multiply" style={{ backdropFilter: 'blur(var(--blur-amount, 2px))' }}></div>
         <div className="relative z-10 w-full max-w-7xl mx-auto px-6 lg:px-12 grid lg:grid-cols-2 gap-12 items-center pt-24 pb-16">
           <div ref={heroTextRef} className="text-[#FDFBF7] space-y-6">
@@ -163,12 +170,12 @@ export default function HomeClient({ homeSettings, contactSettings, logos, servi
             </p>
           </div>
           <div ref={heroFormRef} id="quote" className="bg-[#FDFBF7]/95 backdrop-blur-sm p-8 md:p-10 rounded-xl shadow-2xl max-w-md ml-auto w-full scroll-mt-24">
-            <h3 className="text-xl font-bold text-[#1A1A1A] mb-6">Request a Free Quote</h3>
+            <h2 className="text-xl font-bold text-[#1A1A1A] mb-6">Request a Free Quote</h2>
             <form onSubmit={handleQuoteSubmit} className="space-y-4">
-              <input type="text" name="name" required placeholder="Name" className="w-full px-4 py-3 rounded-md bg-white border border-[#EAE1D0] text-[#1A1A1A] focus:ring-2 focus:ring-[#C5A869] outline-none transition-shadow" />
-              <input type="email" name="email" required placeholder="Email" className="w-full px-4 py-3 rounded-md bg-white border border-[#EAE1D0] text-[#1A1A1A] focus:ring-2 focus:ring-[#C5A869] outline-none transition-shadow" />
-              <input type="tel" name="phone" required placeholder="Phone" className="w-full px-4 py-3 rounded-md bg-white border border-[#EAE1D0] text-[#1A1A1A] focus:ring-2 focus:ring-[#C5A869] outline-none transition-shadow" />
-              <select name="service" required defaultValue="" className="w-full px-4 py-3 rounded-md bg-white border border-[#EAE1D0] text-[#1A1A1A] focus:ring-2 focus:ring-[#C5A869] outline-none transition-shadow appearance-none">
+              <input type="text" name="name" aria-label="Name" required placeholder="Name" className="w-full px-4 py-3 rounded-md bg-white border border-[#EAE1D0] text-[#1A1A1A] focus:ring-2 focus:ring-[#C5A869] outline-none transition-shadow" />
+              <input type="email" name="email" aria-label="Email" required placeholder="Email" className="w-full px-4 py-3 rounded-md bg-white border border-[#EAE1D0] text-[#1A1A1A] focus:ring-2 focus:ring-[#C5A869] outline-none transition-shadow" />
+              <input type="tel" name="phone" aria-label="Phone" required placeholder="Phone" className="w-full px-4 py-3 rounded-md bg-white border border-[#EAE1D0] text-[#1A1A1A] focus:ring-2 focus:ring-[#C5A869] outline-none transition-shadow" />
+              <select name="service" aria-label="Select service" required defaultValue="" className="w-full px-4 py-3 rounded-md bg-white border border-[#EAE1D0] text-[#1A1A1A] focus:ring-2 focus:ring-[#C5A869] outline-none transition-shadow appearance-none">
                 <option value="" disabled className="text-gray-500">Select service</option>
                 <option value="Curtains & Blinds" className="text-[#1A1A1A]">Curtains & Blinds</option>
                 <option value="Flooring" className="text-[#1A1A1A]">Flooring</option>
@@ -181,7 +188,7 @@ export default function HomeClient({ homeSettings, contactSettings, logos, servi
               </button>
 
               {/* Status Messages */}
-              {quoteStatus === "success" && <p className="text-green-600 mt-2 font-medium text-sm text-center">Quote request sent! We'll contact you shortly.</p>}
+              {quoteStatus === "success" && <p className="text-green-600 mt-2 font-medium text-sm text-center">Quote request sent! We&apos;ll contact you shortly.</p>}
               {quoteStatus === "error" && <p className="text-red-600 mt-2 font-medium text-sm text-center">Failed to send. Please try again.</p>}
               {quoteStatus === "rate_limited" && <p className="text-amber-600 mt-2 font-medium text-sm text-center">Sending too quickly. Please wait a minute.</p>}
             </form>
@@ -192,18 +199,18 @@ export default function HomeClient({ homeSettings, contactSettings, logos, servi
       {/* 2. SERVICES SECTION */}
       <section ref={servicesSectionRef} className="bg-[#F5F0E6] py-24 px-6 lg:px-12 w-full">
         <div className="max-w-6xl mx-auto grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {services.map((service: any, idx: number) => (
+          {services.map((service, idx: number) => (
             <div key={service.id} ref={(el) => { servicesCardsRef.current[idx] = el; }} className="bg-[#FDFBF7] rounded-xl overflow-hidden shadow-lg flex flex-col group border border-[#EAE1D0]">
               <div className="h-56 relative overflow-hidden bg-gray-200">
-                <div className="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-105" style={{ backgroundImage: `url(${service.image})` }} aria-label={service.title} role="img"></div>
+                {service.image && <Image src={service.image} alt={service.title} fill sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-cover transition-transform duration-500 group-hover:scale-105" />}
               </div>
               <div className="p-8 flex flex-col flex-grow bg-[#FDFBF7]">
-                <h3 className="text-[#1A1A1A] text-xl font-bold mb-4">{service.title}</h3>
+                <h2 className="text-[#1A1A1A] text-xl font-bold mb-4">{service.title}</h2>
                 <p className="text-gray-600 text-sm mb-8 flex-grow leading-relaxed line-clamp-3">{service.description}</p>
                 {/* SEO OPTIMIZATION: Descriptive Anchor Text */}
-                <a href={`/services#${service.title.replace(/\s+/g, '-').toLowerCase()}`} className="w-full text-center block py-3 bg-[#C5A869] hover:bg-[#9C7C3E] text-[#1A1A1A] hover:text-white font-medium rounded-md text-sm transition-colors shadow-sm">
+                <Link href={`/services#${service.id}`} className="w-full text-center block py-3 bg-[#C5A869] hover:bg-[#9C7C3E] text-[#1A1A1A] hover:text-white font-medium rounded-md text-sm transition-colors shadow-sm">
                   Explore {service.title} Services
-                </a>
+                </Link>
               </div>
             </div>
           ))}
@@ -296,14 +303,14 @@ export default function HomeClient({ homeSettings, contactSettings, logos, servi
         {logos.length > 0 ? (
           <div className="max-w-7xl mx-auto flex group">
             <div className="flex animate-scroll group-hover:[animation-play-state:paused] w-max">
-              {[...logos, ...logos, ...logos].map((client: any, idx: number) => (
+              {[...logos, ...logos, ...logos].map((client, idx: number) => (
                 <div key={idx} className="w-[120px] sm:w-[150px] mx-8 sm:mx-12 flex justify-center items-center transition-transform duration-300 hover:scale-105 relative h-16">
                   <Image src={client.image} alt={`${client.name} - Partner of Al Mawasim`} fill className="object-contain" sizes="(max-width: 768px) 120px, 150px" />
                 </div>
               ))}
             </div>
             <div className="flex animate-scroll group-hover:[animation-play-state:paused] w-max" aria-hidden="true">
-              {[...logos, ...logos, ...logos].map((client: any, idx: number) => (
+              {[...logos, ...logos, ...logos].map((client, idx: number) => (
                 <div key={idx} className="w-[120px] sm:w-[150px] mx-8 sm:mx-12 flex justify-center items-center transition-transform duration-300 hover:scale-105 relative h-16">
                   <Image src={client.image} alt={`${client.name} - Partner of Al Mawasim`} fill className="object-contain" sizes="(max-width: 768px) 120px, 150px" />
                 </div>

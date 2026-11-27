@@ -5,8 +5,7 @@ node_modules
 Dockerfile
 docker-compose.yml
 README.md
-.env.local
-.env.development
-.env.test
+# Secrets are supplied by the production host, never copied into an image.
+.env*
 npm-debug.log
 pnpm-lock.yaml

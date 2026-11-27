@@ -1,6 +1,14 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  async redirects() {
+    return [{
+      source: "/:path*",
+      has: [{ type: "host", value: "www.almawasim.ae" }],
+      destination: "https://almawasim.ae/:path*",
+      permanent: true,
+    }];
+  },
   images: {
     unoptimized: true,
   },

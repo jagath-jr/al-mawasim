@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
+import PageSeo from "@/components/public/PageSeo";
 import { getHomeSettings, getClientLogos } from "@/actions/home";
 import { getContactSettings } from "@/actions/contact";
 import { prisma } from "@/lib/prisma";
@@ -6,12 +7,7 @@ import HomeClient from "./HomeClient";
 
 export const dynamic = "force-dynamic";
 
-// Explicit canonical URL for the homepage to prevent canonical inheritance issues
-export const metadata: Metadata = {
-  alternates: {
-    canonical: "https://almawasim.ae/",
-  },
-};
+export const metadata = pageMetadata("/");
 
 export default async function HomePage() {
   // Fetch everything simultaneously for maximum speed
@@ -28,11 +24,14 @@ export default async function HomePage() {
   ]);
 
   return (
+    <>
+    <PageSeo path="/" />
     <HomeClient 
       homeSettings={homeSettings} 
       contactSettings={contactSettings} 
       logos={logos} 
       services={topServices} 
     />
+    </>
   );
 }

@@ -1,11 +1,7 @@
 import { NextResponse } from "next/server";
-import bcrypt from "bcrypt";
-import { prisma } from "@/lib/prisma";
 
-export async function GET() {
-  const hashedPassword = await bcrypt.hash("admin123", 10);
-  await prisma.user.create({
-    data: { email: "admin@almawasim.com", password: hashedPassword },
-  });
-  return NextResponse.json({ message: "Admin recreated!" });
+// Retired bootstrap endpoint: public GET requests must never create accounts.
+// Admin sign-in is configured through the host's existing environment settings.
+export function GET() {
+  return NextResponse.json({ message: "Not found" }, { status: 404 });
 }

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { decrypt } from "@/lib/auth";
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   // We ONLY want to protect routes that start with "/admin"
   if (request.nextUrl.pathname.startsWith("/admin")) {
     
@@ -30,7 +30,7 @@ export async function middleware(request: NextRequest) {
   return NextResponse.next();
 }
 
-// Tells Next.js to only run this middleware on /admin routes to keep the site fast
+// Host normalization runs in next.config.ts before this admin-only proxy.
 export const config = {
   matcher: ["/admin/:path*"],
 };

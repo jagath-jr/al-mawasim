@@ -2,6 +2,8 @@
 import { prisma } from "@/lib/prisma";
 import Image from "next/image";
 import Link from "next/link";
+import JsonLd from "@/components/public/JsonLd";
+import { absoluteUrl, BUSINESS_ID, itemList } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +14,17 @@ export default async function CatalogPage() {
   });
 
   return (
-    <main className="min-h-screen bg-[#FDFBF7] pt-32 pb-20">
+    <div className="min-h-screen bg-[#FDFBF7] pt-32 pb-20">
+      <JsonLd data={itemList("/catalog", catalogs.map((catalog) => ({
+        "@type": "DigitalDocument",
+        "@id": absoluteUrl(`/catalog#catalog-${catalog.id}`),
+        name: catalog.title,
+        description: catalog.description,
+        url: absoluteUrl(catalog.pdfUrl),
+        encodingFormat: "application/pdf",
+        ...(catalog.thumbnail ? { thumbnailUrl: absoluteUrl(catalog.thumbnail) } : {}),
+        publisher: { "@id": BUSINESS_ID },
+      })))} />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* OPTIMIZED SEO HEADER SECTION */}
@@ -32,10 +44,10 @@ export default async function CatalogPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {catalogs.map((catalog) => (
-            <div key={catalog.id} className="bg-white rounded-2xl overflow-hidden border border-[#9C7C3E]/20 shadow-sm hover:shadow-md transition-shadow">
+            <article key={catalog.id} id={`catalog-${catalog.id}`} className="scroll-mt-40 bg-white rounded-2xl overflow-hidden border border-[#9C7C3E]/20 shadow-sm hover:shadow-md transition-shadow">
               {catalog.thumbnail ? (
                 <div className="relative h-64 w-full">
-                  <Image src={catalog.thumbnail} alt={`${catalog.title} - Abu Dhabi Catalog`} fill className="object-cover" />
+                  <Image src={catalog.thumbnail} alt={`${catalog.title} catalog cover`} fill sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-cover" />
                 </div>
               ) : (
                 <div className="h-64 w-full bg-gray-100 flex items-center justify-center border-b border-[#9C7C3E]/20">
@@ -44,11 +56,13 @@ export default async function CatalogPage() {
               )}
               
               <div className="p-6">
-                <h3 className="text-xl font-bold text-[#1A1A1A] mb-2">{catalog.title}</h3>
+                <h2 className="text-xl font-bold text-[#1A1A1A] mb-2">{catalog.title}</h2>
                 <p className="text-gray-600 text-sm mb-6 line-clamp-3">{catalog.description}</p>
                 
                <Link 
   href={catalog.pdfUrl} 
+  aria-label={`View ${catalog.title} PDF catalog`}
+  prefetch={false}
   className="inline-flex w-full justify-center items-center gap-2 bg-[#1A1A1A] text-[#C5A869] py-3 rounded-xl hover:bg-[#C5A869] hover:text-[#1A1A1A] transition-colors font-bold"
 >
   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -58,10 +72,10 @@ export default async function CatalogPage() {
   View PDF Catalog
 </Link>
               </div>
-            </div>
+            </article>
           ))}
         </div>
       </div>
-    </main>
+    </div>
   );
 }

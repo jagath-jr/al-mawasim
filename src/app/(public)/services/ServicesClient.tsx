@@ -6,10 +6,6 @@ import { Palette } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger);
-}
-
 // ========================================
 // 1. DATA TYPES (Matching Prisma Schema)
 // ========================================
@@ -53,7 +49,13 @@ export default function ServicesClient({ heroData, servicesData }: ServicesClien
 
 
 useEffect(() => {
+  gsap.registerPlugin(ScrollTrigger);
+
   const ctx = gsap.context(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+
     // Hero content: animate movement only.
     // Do not set opacity to 0.
     gsap.fromTo(
@@ -139,7 +141,7 @@ useEffect(() => {
           fill
           sizes="100vw"
           className="object-cover opacity-60 mix-blend-multiply"
-          priority
+          preload
         />
       </div>
 
@@ -176,11 +178,12 @@ useEffect(() => {
       <div className="relative z-20 bg-[#FDFBF7] rounded-t-[2.5rem] shadow-[0_-10px_40px_rgba(0,0,0,0.05)] pb-32">
         {/* Decorative Top Overlap Icon */}
         <div
-          data-hero-icon
-          className="absolute top-0 left-1/2 z-30 origin-center"
-          style={{ transform: "translate(-50%, -50%)" }}
+          className="absolute top-0 left-1/2 z-30 -translate-x-1/2 -translate-y-1/2"
         >
-          <div className="bg-[#C5A869] p-4 rounded-full border-[6px] border-[#FDFBF7] shadow-sm flex items-center justify-center">
+          <div
+            data-hero-icon
+            className="bg-[#C5A869] p-4 rounded-full border-[6px] border-[#FDFBF7] shadow-sm flex items-center justify-center"
+          >
             <Palette className="w-6 h-6 text-[#1A1A1A]" strokeWidth={2} />
           </div>
         </div>
@@ -199,13 +202,20 @@ useEffect(() => {
                 data-animate={undefined}
                 className={isResponsiveTextLeft ? "order-2 lg:order-1" : undefined}
               >
-                <h2 className="text-3xl font-bold text-[#9C7C3E] mb-2">
+                <h2
+                  id={`service-title-${section.id}`}
+                  className="text-3xl font-bold text-[#9C7C3E] mb-2"
+                >
                   {section.title}
                 </h2>
-                <h3 className="text-lg font-semibold text-[#1A1A1A] mb-4 whitespace-pre-line">
-                  {section.subtitle}
-                </h3>
-                <p className="text-slate-600 text-sm leading-relaxed whitespace-pre-line">
+                {section.subtitle && (
+                  <p className="text-lg font-semibold text-[#1A1A1A] mb-4 whitespace-pre-line">
+                    {section.subtitle}
+                  </p>
+                )}
+                <p
+                  className="text-slate-600 text-sm leading-relaxed whitespace-pre-line"
+                >
                   {section.description}
                 </p>
               </div>
@@ -223,7 +233,7 @@ useEffect(() => {
               >
                 <Image
                   src={section.image}
-                  alt={`${section.title} Installation Services in Abu Dhabi`}
+                  alt={section.title}
                   fill
                   sizes="(max-width: 1024px) 100vw, 50vw"
                   className="object-cover"
@@ -235,6 +245,7 @@ useEffect(() => {
               <section
                 key={section.id}
                 id={section.id}
+                aria-labelledby={`service-title-${section.id}`}
                 className={
                   !hasSubCards
                     ? "grid grid-cols-1 lg:grid-cols-2 gap-10 items-center"
@@ -273,12 +284,12 @@ useEffect(() => {
                 {hasSubCards && (
                   <div className="pt-8">
                     {section.subSectionTitle && (
-                      <h4
+                      <h3
                         data-animate
                         className="text-2xl font-semibold text-[#9C7C3E] text-center mb-10"
                       >
                         {section.subSectionTitle}
-                      </h4>
+                      </h3>
                     )}
 
                     <div
@@ -298,16 +309,18 @@ useEffect(() => {
                           <div className="relative h-48 w-full overflow-hidden">
                             <Image
                               src={card.img}
-                              alt={`Custom ${card.title} in Abu Dhabi`}
+                              alt={card.title}
                               fill
                               sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                               className="object-cover transition-transform duration-500 group-hover:scale-105"
                             />
                           </div>
                           <div className="p-5 text-center">
-                            <h5 className="font-semibold text-[#1A1A1A] text-base mb-2">
-                              {card.title}
-                            </h5>
+                            {section.subSectionTitle ? (
+                              <h4 className="font-semibold text-[#1A1A1A] text-base mb-2">{card.title}</h4>
+                            ) : (
+                              <h3 className="font-semibold text-[#1A1A1A] text-base mb-2">{card.title}</h3>
+                            )}
                             <p className="text-xs text-slate-600 leading-relaxed whitespace-pre-line">
                               {card.desc}
                             </p>
