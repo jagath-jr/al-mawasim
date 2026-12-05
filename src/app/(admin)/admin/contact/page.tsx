@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { getContactSettings, updateContactSettings } from "@/actions/contact";
-import Image from "next/image";
+import Image from "@/components/SiteImage";
 
 export default function AdminContactPage() {
   const [settings, setSettings] = useState<any>(null);

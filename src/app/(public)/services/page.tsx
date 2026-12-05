@@ -21,7 +21,7 @@ export default async function ServicesPage() {
   // 2. Define the hero data (You can also move this to the DB later if you want!)
   const heroData = {
     tagline: "Our Service",
-    title: "Our Services",
+    title: "Curtains, Blinds & Interior Decor Services in Abu Dhabi",
     description: "Premium Curtains, Blinds & Interior Solutions Abu Dhabi",
     backgroundImage: "/services/bg-services.webp",
   };

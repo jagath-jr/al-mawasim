@@ -2,6 +2,23 @@
 
 Date: 27 November 2026
 
+## FIX-09 production verification — 4 December 2026
+
+The baseline, private candidate and post-cutover audits each returned nine HTTP
+200 pages, 62 checked image references, zero core failures and zero missing
+assets. HTTP redirected to HTTPS, and the `www` services URL redirected to the
+canonical host while preserving the query. The live services H1 changed from
+“Our Services” to “Curtains, Blinds & Interior Decor Services in Abu Dhabi”. All
+eight service anchors resolved, and all three catalog links were unchanged.
+
+The live homepage delivered the original CMS hero with optimization disabled.
+Home, services and contact passed mobile and desktop browser checks with no
+horizontal overflow or page errors. Production GA4 configuration was present;
+delivery of new conversion events to GA4 was not tested. All 12 production table
+fingerprints and 63 upload checksums matched the baseline. See the
+[FIX-09 release and rollback record](./deployment.md#fix-09-current-production-release--4-december-2026)
+for the active release, protected backup and rollback procedure.
+
 ## Published privacy-policy addition
 
 A ninth public route, `/privacy-policy`, is **deployed** after owner approval.

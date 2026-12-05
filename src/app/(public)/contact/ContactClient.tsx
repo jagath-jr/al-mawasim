@@ -1,11 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
+import Image from "@/components/SiteImage";
 import type { ContactSettings } from "@prisma/client";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { motion, Variants } from "framer-motion";
 import { sendContactEmail } from "@/actions/contact";
+import { trackEvent } from "@/lib/analytics";
+
+// Coordinates from the business's Google Maps listing on Al Martaʹshah St.
+const officeDirectionsUrl = "https://www.google.com/maps/dir/?api=1&destination=24.3349562%2C54.5309706";
 
 const fadeInUp: Variants = { hidden: { opacity: 0, y: 30 }, visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } } };
 const staggerContainer: Variants = { hidden: { opacity: 0 }, visible: { opacity: 1, transition: { staggerChildren: 0.15 } } };
@@ -24,6 +28,7 @@ export default function ContactClient({ settings }: { settings: ContactSettings 
     try {
       const formData = new FormData(e.currentTarget);
       await sendContactEmail(formData);
+      trackEvent("generate_lead", { form_name: "contact" });
       setStatus("success");
       (e.target as HTMLFormElement).reset();
     } catch (error: unknown) {
@@ -118,6 +123,17 @@ export default function ContactClient({ settings }: { settings: ContactSettings 
                 <div>
                   <h3 className="font-semibold text-[#1A1A1A] text-sm mb-1">Visit Our Office</h3>
                   <p className="text-gray-600 text-sm leading-relaxed whitespace-pre-line">{settings.address}</p>
+                  {settings.address.trim() && (
+                    <a
+                      href={officeDirectionsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-conversion="directions_click"
+                      className="mt-2 inline-block text-sm font-medium text-[#1A1A1A] underline underline-offset-4"
+                    >
+                      Get directions
+                    </a>
+                  )}
                 </div>
               </div>
 
@@ -125,7 +141,9 @@ export default function ContactClient({ settings }: { settings: ContactSettings 
                 <Mail className="w-5 h-5 text-[#C5A869] mt-0.5" strokeWidth={2} />
                 <div>
                   <h3 className="font-semibold text-[#1A1A1A] text-sm mb-1">Send a Message</h3>
-                  <p className="text-gray-600 text-sm">{settings.email}</p>
+                  <p className="text-gray-600 text-sm">
+                    <a href={`mailto:${settings.email.trim()}`} className="underline underline-offset-4">{settings.email}</a>
+                  </p>
                 </div>
               </div>
 
@@ -133,8 +151,14 @@ export default function ContactClient({ settings }: { settings: ContactSettings 
                 <Phone className="w-5 h-5 text-[#C5A869] mt-0.5" strokeWidth={2} />
                 <div>
                   <h3 className="font-semibold text-[#1A1A1A] text-sm mb-1">Call Us Directly</h3>
-                  <p className="text-gray-600 text-sm">{settings.phone1}</p>
-                  {settings.phone2 && <p className="text-gray-600 text-sm">{settings.phone2}</p>}
+                  <p className="text-gray-600 text-sm">
+                    <a href={`tel:${settings.phone1.replace(/[^+\d]/g, "")}`} className="underline underline-offset-4">{settings.phone1}</a>
+                  </p>
+                  {settings.phone2 && (
+                    <p className="text-gray-600 text-sm">
+                      <a href={`tel:${settings.phone2.replace(/[^+\d]/g, "")}`} className="underline underline-offset-4">{settings.phone2}</a>
+                    </p>
+                  )}
                 </div>
               </div>
             </div>

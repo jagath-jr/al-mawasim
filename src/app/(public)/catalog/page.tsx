@@ -1,6 +1,6 @@
 // src/app/(public)/catalog/page.tsx
 import { prisma } from "@/lib/prisma";
-import Image from "next/image";
+import Image from "@/components/SiteImage";
 import Link from "next/link";
 import JsonLd from "@/components/public/JsonLd";
 import { absoluteUrl, BUSINESS_ID, itemList } from "@/lib/seo";

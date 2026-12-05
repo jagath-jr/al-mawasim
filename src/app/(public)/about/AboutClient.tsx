@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Image from "next/image";
+import Image from "@/components/SiteImage";
 import type { AboutSettings } from "@prisma/client";
 import { Users, Check } from "lucide-react";
 import { motion, Variants, useMotionValue, useTransform, animate, useInView } from "framer-motion";

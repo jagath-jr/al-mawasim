@@ -4,6 +4,7 @@ import { getHomeSettings, getClientLogos } from "@/actions/home";
 import { getContactSettings } from "@/actions/contact";
 import { prisma } from "@/lib/prisma";
 import HomeClient from "./HomeClient";
+import { getOptimizedHeroSource } from "@/lib/home-hero";
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +29,7 @@ export default async function HomePage() {
     <PageSeo path="/" />
     <HomeClient 
       homeSettings={homeSettings} 
+      optimizedHeroSource={await getOptimizedHeroSource(homeSettings.heroImage)}
       contactSettings={contactSettings} 
       logos={logos} 
       services={topServices} 

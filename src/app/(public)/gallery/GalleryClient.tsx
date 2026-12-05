@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from 'react';
-import Image from 'next/image';
+import Image from '@/components/SiteImage';
 import { motion, Variants, AnimatePresence } from 'framer-motion';
 import { ImageIcon } from 'lucide-react';
 

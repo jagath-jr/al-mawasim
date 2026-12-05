@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { getAboutSettings, updateAboutSettings } from "@/actions/about";
-import Image from "next/image";
+import Image from "@/components/SiteImage";
 
 export default function AdminAboutPage() {
   const [settings, setSettings] = useState<any>(null);

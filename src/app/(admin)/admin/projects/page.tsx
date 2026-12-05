@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
-import Image from "next/image";
+import Image from "@/components/SiteImage";
 import { VisualProjectOrderButtons, DeleteProjectButton } from "./ProjectButtons";
 
 export default async function AdminProjectsPage() {

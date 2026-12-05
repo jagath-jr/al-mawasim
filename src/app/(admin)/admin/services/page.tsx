@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
-import Image from "next/image";
+import Image from "@/components/SiteImage";
 import DeleteButton from "./DeleteButton"; // Import the new button
 
 export default async function AdminServicesPage() {

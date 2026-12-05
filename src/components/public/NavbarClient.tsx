@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import Image from '@/components/SiteImage';
 import type { ContactSettings } from "@prisma/client";
 import { usePathname } from 'next/navigation';
 import { Phone, Mail, Clock, Menu, X } from 'lucide-react';

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { updateSector } from "@/actions/sectors";
-import Image from "next/image";
+import Image from "@/components/SiteImage";
 
 export default function EditSectorForm({ sector }: { sector: any }) {
   const router = useRouter();

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import Image from "next/image";
+import Image from "@/components/SiteImage";
 import { addSubCard, deleteSubCard } from "@/actions/services";
 
 type SubCard = { id: string; title: string; desc: string; img: string };

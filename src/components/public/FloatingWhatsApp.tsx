@@ -3,6 +3,7 @@
 
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { trackEvent } from '@/lib/analytics';
 
 // WhatsApp Icon Component
 const WhatsAppIcon = ({ size = 24, className = '' }) => (
@@ -42,7 +43,7 @@ const SERVICES = [
   { id: 'storage', name: 'Storage & Interior', icon: '🗄️', message: "I'm interested in Storage & Interior Solutions - custom cupboards and wardrobes." },
 ];
 
-export default function FloatingWhatsApp() {
+export default function FloatingWhatsApp({ destination }: { destination: string }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [chatState, setChatState] = useState<'welcome' | 'typing' | 'services' | 'done'>('welcome');
@@ -79,7 +80,7 @@ export default function FloatingWhatsApp() {
   useEffect(() => {
     if (!isOpen) return;
 
-    let initialScrollY = window.scrollY;
+    const initialScrollY = window.scrollY;
     const handleScroll = () => {
       if (Math.abs(window.scrollY - initialScrollY) > 20) {
         setIsOpen(false);
@@ -134,8 +135,9 @@ export default function FloatingWhatsApp() {
   };
 
   const openWhatsApp = (message: string) => {
-    const url = `https://wa.me/971566773793?text=${encodeURIComponent(message)}`;
-    window.open(url, '_blank');
+    const url = `${destination}?text=${encodeURIComponent(message)}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+    trackEvent('whatsapp_click');
     setIsOpen(false);
     
     // Reset state after closing

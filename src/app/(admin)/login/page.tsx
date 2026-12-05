@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
+import Image from "@/components/SiteImage";
 import { loginAction } from "@/actions/auth"; // Import our server action
 
 export default function LoginPage() {

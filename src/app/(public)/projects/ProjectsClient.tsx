@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@/components/SiteImage";
 import { Image as ImageIcon } from "lucide-react";
 import { motion, Variants } from "framer-motion";
 

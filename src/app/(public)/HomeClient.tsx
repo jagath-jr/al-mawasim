@@ -1,16 +1,19 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
+import Image from '@/components/SiteImage';
 import Link from "next/link";
 import type { HomeSettings, ContactSettings, ClientLogo, Service } from "@prisma/client";
 import { Mail, Phone, Calculator, Award, Wrench, Palette, Clock } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { sendQuoteEmail } from '@/actions/contact';
+import { trackEvent } from '@/lib/analytics';
 
 
-export default function HomeClient({ homeSettings, contactSettings, logos, services }: { homeSettings: HomeSettings; contactSettings: ContactSettings; logos: ClientLogo[]; services: Service[] }) {
+export default function HomeClient({ homeSettings, optimizedHeroSource, contactSettings, logos, services }: { homeSettings: HomeSettings; optimizedHeroSource: string | null; contactSettings: ContactSettings; logos: ClientLogo[]; services: Service[] }) {
+  const [failedHeroSource, setFailedHeroSource] = useState<string | null>(null);
+  const useOptimizedHero = optimizedHeroSource !== null && optimizedHeroSource !== failedHeroSource;
   const pageRef = useRef<HTMLDivElement>(null);
   const heroSectionRef = useRef<HTMLElement>(null);
   const heroBgRef = useRef<HTMLDivElement>(null);
@@ -43,6 +46,7 @@ export default function HomeClient({ homeSettings, contactSettings, logos, servi
     try {
       const formData = new FormData(e.currentTarget);
       await sendQuoteEmail(formData);
+      trackEvent("generate_lead", { form_name: "homepage_quote" });
       setQuoteStatus("success");
       (e.target as HTMLFormElement).reset();
     } catch (error: unknown) {
@@ -156,7 +160,19 @@ export default function HomeClient({ homeSettings, contactSettings, logos, servi
       {/* 1. HERO SECTION */}
       <section ref={heroSectionRef} className="relative w-full min-h-[85vh] flex items-center justify-center overflow-hidden bg-[#111111]">
         <div ref={heroBgRef} className="absolute -top-[15%] left-0 w-full h-[130%]" >
-          <Image src={homeSettings.heroImage} alt="" fill sizes="100vw" preload className="object-cover" />
+          {/* Wait for viewport layout before choosing a width, then prioritize the visible hero. */}
+          <Image
+            src={useOptimizedHero ? optimizedHeroSource : homeSettings.heroImage}
+            alt=""
+            fill
+            sizes="100vw"
+            preload={!useOptimizedHero}
+            loading={useOptimizedHero ? "lazy" : undefined}
+            fetchPriority={useOptimizedHero ? "high" : undefined}
+            unoptimized={!useOptimizedHero}
+            onError={useOptimizedHero ? () => setFailedHeroSource(optimizedHeroSource) : undefined}
+            className="object-cover"
+          />
         </div>
         <div className="absolute inset-0 bg-[#00000079] mix-blend-multiply" style={{ backdropFilter: 'blur(var(--blur-amount, 2px))' }}></div>
         <div className="relative z-10 w-full max-w-7xl mx-auto px-6 lg:px-12 grid lg:grid-cols-2 gap-12 items-center pt-24 pb-16">

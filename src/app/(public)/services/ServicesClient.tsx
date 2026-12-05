@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef, useEffect } from "react";
-import Image from "next/image";
+import Image from "@/components/SiteImage";
 import { Palette } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -146,7 +146,7 @@ useEffect(() => {
       </div>
 
       {/* HERO SECTION */}
-      <section className="relative w-full h-[300px] md:h-[400px] flex items-center pt-10">
+      <section className="relative w-full min-h-[300px] md:min-h-[400px] flex items-center pt-10 pb-10 md:pb-5">
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full flex flex-col md:flex-row justify-between items-start md:items-center">
           <div className="space-y-4">
             <span

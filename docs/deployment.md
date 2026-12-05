@@ -1,6 +1,67 @@
 # Production deployment and rollback
 
-## Current state
+## FIX-09 current production release — 4 December 2026
+
+**Deployed and verified.** After SSH authentication was restored, Nginx switched
+only the Al Mawasim upstream from `127.0.0.1:3208` to `127.0.0.1:3209`.
+HTTP verification completed at 12:58:59 UTC; browser, persistence and final
+preservation checks were complete by 13:01:54 UTC.
+
+| Item | Verified value |
+| --- | --- |
+| Live release | `/var/www/al-mawasim-fix09-20261204-124858` |
+| Live process | PM2 `almawasim-fix09-3209`, loopback port `3209` |
+| Immediate rollback | PM2 `almawasim-footer-3208`, `/var/www/al-mawasim-footer-20261127-1115`, port `3208` |
+| Protected backup | `/root/almawasim-deploy-backups/fix09-20261204-124858` |
+| Build ID | `G5mTCkSQgKZ1nnphoyOdoT` |
+| Runtime | Ubuntu 22.04.1 x86-64, Node 22.17.1, Next.js 16.2.6, sharp 0.34.5 |
+| Hero optimization | `HOME_HERO_OPTIMIZATION=0`; original upload HTTP 200, optimizer HTTP 404 |
+
+- Verified all 196 source archive entries against the working tree, including
+  the seven reviewed untracked files. The archive excluded local environment,
+  dependencies, build output, temporary fixtures, and uploads.
+- Verified database dump listing and offline decode, upload archive comparison,
+  and checksums for the database, upload and previous-release archives, environment,
+  Nginx configuration and PM2 snapshots. No database restore or migration ran.
+- The private candidate and live site each passed the nine-page SEO audit with
+  62 image references, zero core failures and zero missing assets. Browser checks
+  at 375px and 1440px passed for home, services and contact. Candidate phone and
+  WhatsApp events were tested with a stub; no real conversion or email was sent.
+- All 12 production table fingerprints and all 63 original upload checksums
+  matched the baseline. The environment file remained byte-identical. The new
+  process had zero restarts and no application error log entries at handoff.
+  PM2 boot persistence was updated for the candidate only; saved entries for
+  existing processes were preserved.
+
+### FIX-09 rollback
+
+Keep port `3208` available. Confirm the current upstream is still `3209` and
+that `3208` returns HTTP 200, then restore the verified pre-cutover configuration:
+
+```sh
+(
+set -e
+export PATH=/root/.nvm/versions/node/v22.17.1/bin:$PATH
+backup=/root/almawasim-deploy-backups/fix09-20261204-124858
+site=/etc/nginx/sites-available/almawasim.ae
+grep -Fq 'proxy_pass http://127.0.0.1:3209;' "$site"
+curl --fail http://127.0.0.1:3208/ -o /dev/null
+cp -p "$site" "$backup/nginx-before-fix09-manual-rollback.conf"
+cp -p "$backup/nginx-pre-cutover.conf" "$site"
+if nginx -t; then
+  systemctl reload nginx
+else
+  cp -p "$backup/nginx-before-fix09-manual-rollback.conf" "$site"
+  exit 1
+fi
+curl --fail https://almawasim.ae/ -o /dev/null
+node /var/www/al-mawasim-footer-20261127-1115/scripts/audit-seo.mjs https://almawasim.ae
+)
+```
+
+Do not restore the database or replace uploads for an application rollback.
+
+## Historical footer release state
 
 The footer-navigation release was deployed on 27 November 2026 and verified at
 <https://almawasim.ae>. The local changes on branch `SEO` remain uncommitted;
@@ -192,6 +253,58 @@ These SEO changes do not require a database-schema migration. Do not run
 the existing production database. First confirm migration history/schema
 compatibility read-only, and review any genuine schema change separately.
 
+## Homepage hero optimization (FIX-07)
+
+`HOME_HERO_OPTIMIZATION=1` opts the homepage hero into the native Next.js
+optimizer. Unset or `0` leaves original delivery in place. Set this server-only
+variable on the `next start` process (including PM2 workers); it is not a
+`NEXT_PUBLIC_*` build setting. Build with the flag off, then enable it on a
+private candidate. Restart the process to change modes; a rebuild is not needed
+for the documented `next start` deployment. The old development pilot is separate.
+
+The bundled fallback can be optimized directly. The current CMS hero can be
+optimized if it is a regular, non-symlink JPEG, PNG or WebP under `UPLOAD_DIR`
+and at most 12 MiB. The hero-only source handler checks the current CMS filename
+on a cache miss, so a replacement uploaded with a new filename does not require
+an environment edit or restart. Remote, unsupported and non-hero images keep
+their original delivery path. No original URL, file or database row is rewritten.
+The optimized hero uses server-rendered responsive `srcSet`, viewport-aware lazy
+loading, and high fetch priority. Chromium otherwise speculatively fetched a
+desktop-width image before settling on the mobile viewport. The flag-off path
+keeps its existing preload. Recheck this trade-off with production LCP traces.
+
+Before enabling on Linux:
+
+- Verify the Node 22.17.1 process can load native `sharp`, read the shared upload
+  directory via the effective `UPLOAD_DIR`, and write `.next/cache/images` in
+  its own release. Check the original URL separately: it remains the fallback
+  when the browser cannot load the optimized hero.
+- Confirm Nginx proxies `/_next/image` to the correct Next upstream, preserves
+  the query string and browser `Accept` header, and does not ignore `Vary: Accept`
+  if proxy caching is enabled. Test cold and warm requests through the actual
+  private Nginx/PM2 path before switching traffic. Direct external access to
+  `/api/hero-image/` is not needed by the browser; consider denying or rate-limiting
+  it at ingress. Next fetches this source through its internal router.
+- Inspect a cold first render and warmed repeat, including actual LCP element,
+  responsive selection, status, content type and cache status. Monitor CPU,
+  worker RSS, latency, optimizer errors and cache disk usage under concurrent
+  misses. The candidate uses a 64 MiB local cache limit, 1-hour minimum TTL,
+  12 MiB source limit, 24 MP decode limit and one libvips thread per image
+  operation. That per-operation setting is not a worker-wide concurrency cap.
+  Each distinct source/width/format can incur a cold encode; separate release
+  directories or hosts may have separate caches. Confirm replacement and original
+  URL delivery using the real shared storage topology before enabling.
+
+To roll back only optimization, set `HOME_HERO_OPTIMIZATION=0` in the effective
+PM2 environment and restart only the candidate/site process (apply updated
+environment, e.g. `pm2 restart <site-process> --update-env` for shell-managed
+variables). If an ecosystem file provides the value, change its setting instead.
+Verify fresh homepage HTML preloads the original hero URL and that the original
+responds successfully. Existing browser/proxy cache entries can outlive the flag;
+check fresh HTML and any edge cache first. Do not delete uploaded files or restore
+the database. The release rollback below remains available if the full candidate
+needs to be reverted.
+
 ## Candidate verification and cutover
 
 Start the candidate privately on a separate loopback port through the host's
@@ -211,7 +324,7 @@ ports or unrelated websites as part of this rollout.
 
 ## Verify and roll back
 
-For this release, a rollback switches only this site's Nginx upstream back to
+For the historical footer-navigation release, a rollback switches only this site's Nginx upstream back to
 the still-running port `3207`. Inspect the current configuration before using
 these commands, especially if a later deployment has occurred:
 
@@ -251,15 +364,15 @@ coverage changes are not an immediate deployment health check.
 
 ## Future Google token updates
 
-The active environment is now
-`/var/www/al-mawasim-footer-20261127-1115/.env`. Earlier instructions referring
-to the SEO or preceding privacy release directories update a rollback, not the live application.
+The active environment as of FIX-09 is
+`/var/www/al-mawasim-fix09-20261204-124858/.env`. Confirm the active Nginx upstream
+before changing credentials; older release directories are rollback targets.
 Edit only the required credential value securely in the current environment,
 preserve a private backup, and restart only the active process:
 
 ```sh
 export PATH=/root/.nvm/versions/node/v22.17.1/bin:$PATH
-pm2 restart almawasim-footer-3208 --update-env
+HOME_HERO_OPTIMIZATION=0 pm2 restart almawasim-fix09-3209 --update-env
 ```
 
 Do not print tokens in chat or dump raw OAuth error logs. Adding a privacy page

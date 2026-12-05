@@ -1,8 +1,6 @@
-import { getContactSettings } from "@/actions/contact";
+import type { ContactSettings } from "@prisma/client";
 import NavbarClient from "./NavbarClient";
 
-export default async function Navbar() {
-  const settings = await getContactSettings();
-  
-  return <NavbarClient settings={settings} />;
+export default async function Navbar({ settings }: { settings: Promise<ContactSettings> }) {
+  return <NavbarClient settings={await settings} />;
 }

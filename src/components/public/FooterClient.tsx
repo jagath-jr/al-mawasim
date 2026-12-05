@@ -58,9 +58,9 @@ export default function FooterClient({ settings, serviceLinks }: { settings: Con
         <h2 className="text-[#1A1A1A] text-2xl sm:text-3xl font-medium tracking-wide text-center md:text-left">
           Get a Free Quote for Curtains, Blinds & Flooring Services in Abu Dhabi
         </h2>
-        <Link href="/contact" className="w-full md:w-auto text-center bg-[#1A1A1A] text-[#C5A869] px-8 py-3.5 rounded-md font-medium hover:bg-[#2A2A2A] transition-colors shadow-md">
+        <a href={`tel:${settings.phone1.replace(/[^+\d]/g, "")}`} data-conversion-location="footer_cta" className="w-full md:w-auto text-center bg-[#1A1A1A] text-[#C5A869] px-8 py-3.5 rounded-md font-medium hover:bg-[#2A2A2A] transition-colors shadow-md">
           Call Us Now
-        </Link>
+        </a>
       </div>
 
       <div className="bg-[#1A1A1A] pt-16 pb-16 px-6 lg:px-16">
@@ -72,7 +72,7 @@ export default function FooterClient({ settings, serviceLinks }: { settings: Con
             </p>
             <div className="flex flex-wrap justify-center md:justify-start gap-3 mt-auto">
               {socialLinks.map((social) => (
-                <Link key={social.name} href={social.href} target="_blank" rel="noopener noreferrer" aria-label={social.name} className="social-icon flex items-center justify-center w-9 h-9 rounded-full border border-gray-500 text-gray-300 hover:bg-[#C5A869] hover:text-[#1A1A1A] hover:border-[#C5A869] transition-all duration-300 shadow-sm">
+                <Link key={social.name} href={social.href} target="_blank" rel="noopener noreferrer" aria-label={social.name} data-conversion={social.name === 'WhatsApp' ? 'whatsapp_click' : undefined} className="social-icon flex items-center justify-center w-9 h-9 rounded-full border border-gray-500 text-gray-300 hover:bg-[#C5A869] hover:text-[#1A1A1A] hover:border-[#C5A869] transition-all duration-300 shadow-sm">
                   {social.icon}
                 </Link>
               ))}

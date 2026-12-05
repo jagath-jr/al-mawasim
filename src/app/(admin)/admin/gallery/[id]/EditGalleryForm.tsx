@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { updateGalleryImage } from "@/actions/gallery";
-import Image from "next/image";
+import Image from "@/components/SiteImage";
 
 export default function EditGalleryForm({ project }: { project: any }) {
   const router = useRouter();
