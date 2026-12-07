@@ -1,5 +1,18 @@
 # Al Mawasim SEO handoff — 5 December 2026
 
+**Current status (7 December 2026): SEC-05 is live and verified.** Active
+`almawasim-sec05-3211` serves `127.0.0.1:3211`; secured fallback
+`almawasim-sec05-fallback-3212` serves `127.0.0.1:3212`. Both PM2 entries
+are persisted with optimization off. The old vulnerable FIX-09 process on
+3209 is stopped and no longer in PM2 startup. Do not activate the old SEO-09
+candidate or use FIX-09 for rollback. See [the live deployment record](deployment.md#sec-05--live-production-and-final-closeout)
+for the exact secured rollback command and [the audit](seo-audit.md#sec-05-live-verification--7-december-2026)
+for browser and security checks. No CMS content was changed. Inspect the
+working tree before any later archive; this closeout began on `SEO` at
+`be10f6b` with a clean tree and updated only these three documents.
+
+The remainder is historical planning and validation evidence.
+
 **SEC-02–04 implemented locally; conditional GO for deployment review only.**
 The working tree now guards the previously exposed CMS mutations and edit
 lookup, keeps public settings read-only, and retires the legacy OAuth routes.

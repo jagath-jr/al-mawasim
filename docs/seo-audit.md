@@ -2,6 +2,32 @@
 
 Date: 27 November 2026
 
+## SEC-05 live verification — 7 December 2026
+
+- The production origin and both private release audits passed all nine
+  routes and 62 image references with zero core failures and zero missing
+  assets. The live origin matched the combined release on title, description
+  and Next assets across all nine routes. The original hero returned 200 and
+  the optimizer returned 404.
+- The rendered homepage has one WebSite entity:
+  `Al Mawasim Decor & Curtains` (alternate name `Al Mawasim`),
+  `https://almawasim.ae/#website`, with the existing store publisher.
+  Open Graph site name and application name match. The legal business name
+  and Abu Dhabi service area passed verification. Homepage title:
+  `Curtains & Blinds Shop in Abu Dhabi | Al Mawasim`. The approved description
+  about Abu Dhabi services and the MBZ City showroom rendered exactly.
+- Live Chromium passed 28 viewport checks across nine pages, including home
+  and Services at 320, 375, 390, 768, 1024, 1440 and 1920px. Header clearance,
+  heading and subtitle visibility, text hit-testing and overflow passed.
+  All eight Services anchors cleared the sticky header at 375 and 1440px.
+  No page or hydration errors were captured. Home and Services screenshots
+  at 375 and 1440px were captured using live assets.
+- Empty unauthenticated upload requests (`/api/upload` and
+  `/api/upload-drive`) and the private catalog lookup returned 401; the two
+  retired Google OAuth endpoints returned 404. Each Linux release passed the
+  8 upload and 39 CMS tests. Provider and conversion checks used mocks or
+  interception; no production writes or messages were sent.
+
 ## SEC-02–04 authorization inventory and remediation
 
 The former admin proxy protected page navigation only. The centralized

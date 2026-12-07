@@ -1,5 +1,73 @@
 # Production deployment and rollback
 
+## SEC-05 — live production and final closeout
+
+**SUCCESS.** The secured SEO-09 release cut over on 5 December 2026 and
+final verification and persistence were completed on 7 December 2026.
+
+| Item | Verified value |
+| --- | --- |
+| Live release | `/var/www/al-mawasim-sec05-20261205-072723` |
+| Live process and upstream | `almawasim-sec05-3211`, `127.0.0.1:3211` |
+| Live build | `3oSRy06ZWqYzoTiCTNPwN` |
+| Secured fallback | `/var/www/al-mawasim-sec05-fallback-20261205-072723` |
+| Fallback process and upstream | `almawasim-sec05-fallback-3212`, `127.0.0.1:3212` |
+| Fallback build | `N8eEWArwZV0ESxL1uF3CB` |
+| Protected backups and rollback evidence | `/root/almawasim-deploy-backups/sec05-20261205-072723` |
+
+The two 201-entry archives included the three previously untracked runtime
+modules and both security test suites. Combined SHA-256:
+`a155beb25baa52e56edd59ad793a62c975a93d6582b3bb872f721ddca191a3a9`;
+fallback: `bf729c97d888550beb7af499ed2516a47bee8728095dce9768e1f2e5011c3e85`.
+The fallback restores the FIX-09 appearance where feasible and retains all
+security fixes. Release, environment, database, upload, Nginx and PM2 backups
+passed verification at deployment; database decode did not restore anything.
+
+Both Linux builds passed on Node 22.17.1 with native sharp. Each passed 8 upload
+and 39 CMS tests. Private HTTPS validation confirmed secure cookies, same-origin
+login, logout, isolated upload and CMS writes, rejection of foreign Server
+Action origins, and overwriting of client-supplied forwarding headers. The
+private audits and final public audit passed nine routes and all 62 assets.
+Public HTML matched the release; the [SEO audit](seo-audit.md) records the
+rendered metadata, browser geometry and endpoints.
+
+At closeout both PM2 processes were online with zero restarts and effective
+`HOME_HERO_OPTIMIZATION=0`; sampled CPU was 0.4% each, with 324 MiB active
+RSS and 265 MiB fallback RSS. PM2 startup is enabled; the saved dump contains
+both secured entries with localhost bind and flag 0. Nine previous unrelated
+entries were preserved exactly. The old FIX-09 process was stopped and removed
+from startup after verifying no active Nginx references or established port
+3209 connections. Release files and backups were preserved. Temporary SEC-05
+Next processes, validation proxy and disposable database were stopped; the
+container auto-removed. The two verified temporary synthetic credential files
+were removed, and no local SEC-05 SSH tunnel listener remained.
+
+All 12 production table fingerprints and 63 upload checksums matched the
+pre-cutover baseline. Nginx was active and configuration validation passed.
+The active app log held 50 unmatched Server Action messages and four
+FormData-related TypeErrors; no reproduced critical regression or new matched
+Nginx upstream errors were found. No live Google, SMTP or GA4 delivery test
+was performed. Older retained listeners on 3200, 3201, 3202 and 3204 still
+bind to wildcard addresses; they are not active or fallback Al Mawasim Nginx
+upstreams and were left unchanged. Review their reachability separately.
+
+### SEC-05 secured rollback
+
+On the production host, run:
+
+```sh
+bash /root/almawasim-deploy-backups/sec05-20261205-072723/rollback.sh
+```
+
+The verified script checks port 3212 and its security responses, applies the
+secured fallback site config, validates with `nginx -t`, reloads gracefully,
+and reruns public endpoint and SEO checks. Never restore the unprotected
+3209 upstream, the production database, or original upload files for an
+application rollback. No rollback was necessary during SEC-05.
+
+The sections below are historical. Do not use their old upstreams for a
+current rollback.
+
 ## SEC-02–04 — local remediation, conditional deployment review
 
 FIX-09 still serves production on port 3209. The stopped SEO-09 release has
