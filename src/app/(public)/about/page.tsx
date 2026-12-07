@@ -1,4 +1,4 @@
-import { getAboutSettings } from "@/actions/about";
+import { getAboutSettings } from "@/lib/public-settings";
 import AboutClient from "./AboutClient";
 
 export const dynamic = "force-dynamic";

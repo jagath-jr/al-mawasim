@@ -1,5 +1,6 @@
 "use server";
 
+import { requireAdmin } from "@/lib/admin-authorization";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { deleteUploadedFile } from "@/lib/uploads";
@@ -9,22 +10,19 @@ import { google } from "googleapis";
 async function deleteLocalFile(fileUrl: string | null) {
   try {
     await deleteUploadedFile(fileUrl);
-  } catch (error) {
-    console.error("Failed to delete uploaded file:", error);
+  } catch {
+    console.error("CMS media cleanup failed.");
   }
 }
 
 // --- HELPER: Delete PDF from Google Drive ---
 async function deleteFromGoogleDrive(pdfUrl: string) {
   try {
-    // 1. Extract the file ID from the Google Drive URL using Regex
-    // Example: https://drive.google.com/file/d/14EgjuDsk.../view -> 14EgjuDsk...
-    const match = pdfUrl.match(/\/d\/([a-zA-Z0-9_-]+)/);
-    if (!match || !match[1]) {
-      console.log("Could not extract Google Drive File ID from URL.");
-      return;
-    }
-    const fileId = match[1];
+    const url = new URL(pdfUrl);
+    if (url.origin !== "https://drive.google.com") return;
+    const fileId = url.pathname.match(/^\/file\/d\/([a-zA-Z0-9_-]+)(?:\/|$)/)?.[1];
+    const folder = process.env.GOOGLE_DRIVE_FOLDER_ID?.trim();
+    if (!fileId || !folder) return;
 
     // 2. Set up OAuth2 Client
     const oauth2Client = new google.auth.OAuth2(
@@ -39,14 +37,12 @@ async function deleteFromGoogleDrive(pdfUrl: string) {
 
     const drive = google.drive({ version: "v3", auth: oauth2Client });
 
-    // 3. Delete the file from Google Drive
+    // A catalog link may point to a document not managed by this CMS.
+    const { data } = await drive.files.get({ fileId, fields: "parents,mimeType" });
+    if (!data.parents?.includes(folder) || data.mimeType !== "application/pdf") return;
     await drive.files.delete({ fileId });
-    console.log(`Successfully deleted file ${fileId} from Google Drive.`);
-    
-  } catch (error: any) {
-    // We catch the error so that if the file was already deleted manually in Google Drive, 
-    // it doesn't crash the website and still deletes the database record.
-    console.error("Failed to delete from Google Drive:", error?.message || error);
+  } catch {
+    console.error("CMS catalog file cleanup failed.");
   }
 }
 
@@ -60,6 +56,7 @@ export async function createCatalog(data: {
   thumbnail: string;
   isActive: boolean;
 }) {
+  await requireAdmin();
   const catalogCount = await prisma.catalog.count();
   if (catalogCount >= 6) {
     throw new Error("Maximum limit of 6 catalogs reached. Please delete an existing catalog first.");
@@ -82,6 +79,7 @@ export async function createCatalog(data: {
 
 // ADD THIS NEW FUNCTION TO THE BOTTOM OF THE FILE:
 export async function moveCatalog(id: string, direction: 'up' | 'down') {
+  await requireAdmin();
   // 1. Get all catalogs ordered by current order
   const catalogs = await prisma.catalog.findMany({ orderBy: { order: 'asc' } });
   
@@ -122,6 +120,7 @@ export async function updateCatalog(id: string, data: {
   thumbnail: string;
   isActive: boolean;
 }) {
+  await requireAdmin();
   const existing = await prisma.catalog.findUnique({ where: { id } });
 
   // If the admin uploaded a NEW thumbnail, delete the OLD one from the server
@@ -130,10 +129,8 @@ export async function updateCatalog(id: string, data: {
   }
 
   // If the admin uploaded a NEW PDF, delete the OLD one from Google Drive
-  if (existing && existing.pdfUrl && existing.pdfUrl !== data.pdfUrl) {
-    if (existing.pdfUrl.includes("drive.google.com")) {
-      await deleteFromGoogleDrive(existing.pdfUrl);
-    }
+  if (existing?.pdfUrl && existing.pdfUrl !== data.pdfUrl) {
+    await deleteFromGoogleDrive(existing.pdfUrl);
   }
 
   await prisma.catalog.update({
@@ -150,14 +147,13 @@ export async function updateCatalog(id: string, data: {
 // 3. DELETE CATALOG
 // -----------------------------------------
 export async function deleteCatalog(id: string) {
+  await requireAdmin();
   // 1. Fetch the catalog details first so we have the URLs
   const catalog = await prisma.catalog.findUnique({ where: { id } });
   
   if (catalog) {
     // 2. Delete the PDF from Google Drive
-    if (catalog.pdfUrl && catalog.pdfUrl.includes("drive.google.com")) {
-      await deleteFromGoogleDrive(catalog.pdfUrl);
-    }
+    if (catalog.pdfUrl) await deleteFromGoogleDrive(catalog.pdfUrl);
 
     // 3. Delete the thumbnail from your local VPS
     if (catalog.thumbnail) {

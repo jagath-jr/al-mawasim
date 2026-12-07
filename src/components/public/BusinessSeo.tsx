@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { absoluteUrl, BUSINESS_ID, COMPANY_NAME } from "@/lib/seo";
+import { absoluteUrl, BUSINESS_ID, COMPANY_NAME, SITE_NAME } from "@/lib/seo";
 import JsonLd from "./JsonLd";
 
 export default async function BusinessSeo() {
@@ -16,7 +16,7 @@ export default async function BusinessSeo() {
     "@type": "HomeGoodsStore",
     "@id": BUSINESS_ID,
     name: COMPANY_NAME,
-    alternateName: "Al Mawasim Decor & Curtains",
+    alternateName: SITE_NAME,
     url: absoluteUrl("/"),
     image: absoluteUrl("/og-image.jpg"),
     logo: absoluteUrl("/AL MAWASIM LOGO (1).png"),

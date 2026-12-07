@@ -1,49 +1,61 @@
-import { NextRequest, NextResponse } from "next/server";
-import { promises as fs } from "fs";
-import path from "path";
+import { randomUUID } from "node:crypto";
+import { promises as fs } from "node:fs";
+import path from "node:path";
+import { NextResponse, type NextRequest } from "next/server";
+import sharp from "sharp";
+import { readAdminUpload } from "@/lib/upload-request";
 import { UPLOAD_DIR } from "@/lib/uploads";
 
 export async function POST(request: NextRequest) {
+  const file = await readAdminUpload(request);
+  if (file instanceof Response) return file;
+
+  const bytes = Buffer.from(await file.arrayBuffer());
+  // Only send known raster formats to sharp; uploaded SVG/HTML never reaches
+  // the public directory. Derive the extension from the bytes, not the client.
+  const prefix = bytes.toString("latin1", 0, 12);
+  if (!prefix.startsWith("\xff\xd8\xff") &&
+      !prefix.startsWith("\x89PNG\r\n\x1a\n") &&
+      !/^GIF8[79]a/.test(prefix) &&
+      !/^RIFF[\s\S]{4}WEBP/.test(prefix) &&
+      prefix.slice(4, 8) !== "ftyp") {
+    return NextResponse.json({ error: "Upload a JPEG, PNG, WebP, GIF or AVIF image." }, { status: 415 });
+  }
+
+  let extension: string;
   try {
-    const formData = await request.formData();
-    const file = formData.get("file") as File | null;
-
-    if (!file) {
-      return NextResponse.json({ error: "No file received." }, { status: 400 });
+    const { format, compression, width, height, pages = 1 } = await sharp(bytes, {
+      limitInputPixels: 40_000_000,
+    }).metadata();
+    if (!width || !height || width * height * pages > 40_000_000) {
+      return NextResponse.json({ error: "Image dimensions are too large or invalid." }, { status: 415 });
     }
 
-    // 1. Convert the file into a Node.js Buffer
-    const bytes = await file.arrayBuffer();
-    const buffer = Buffer.from(bytes);
-
-    // 2. Clean up the filename to prevent URL issues (removes spaces and weird characters)
-    const originalName = file.name.replace(/[^a-zA-Z0-9.\-_]/g, "");
-    
-    // 3. Create a highly unique filename so we never overwrite existing files
-    const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
-    const uniqueFilename = `${uniqueSuffix}-${originalName}`;
-
-    // 4. Define where the file will be saved (public/uploads)
-    const uploadDir = UPLOAD_DIR;
-    const filePath = path.join(uploadDir, uniqueFilename);
-
-    // 5. Ensure the "public/uploads" directory exists. If it doesn't, create it automatically.
-    try {
-      await fs.access(uploadDir);
-    } catch {
-      await fs.mkdir(uploadDir, { recursive: true });
+    switch (format) {
+      case "jpeg": extension = "jpg"; break;
+      case "png":
+      case "gif":
+      case "webp": extension = format; break;
+      case "heif":
+        if (compression === "av1") {
+          extension = "avif";
+          break;
+        }
+        return NextResponse.json({ error: "Unsupported image format." }, { status: 415 });
+      default:
+        return NextResponse.json({ error: "Unsupported image format." }, { status: 415 });
     }
+  } catch {
+    return NextResponse.json({ error: "Invalid image file." }, { status: 415 });
+  }
 
-    // 6. Save the physical file to the disk
-    await fs.writeFile(filePath, buffer);
-
-    // 7. Return the public URL so the Next.js frontend and Database can use it
-    const publicUrl = `/uploads/${uniqueFilename}`;
-
-    return NextResponse.json({ url: publicUrl, success: true });
-    
-  } catch (error) {
-    console.error("Upload error:", error);
+  try {
+    const filename = `${randomUUID()}.${extension}`;
+    await fs.mkdir(UPLOAD_DIR, { recursive: true });
+    await fs.writeFile(path.join(UPLOAD_DIR, filename), bytes, { flag: "wx" });
+    return NextResponse.json({ url: `/uploads/${filename}`, success: true });
+  } catch {
+    console.error("CMS image upload failed.");
     return NextResponse.json({ error: "Failed to upload file." }, { status: 500 });
   }
 }

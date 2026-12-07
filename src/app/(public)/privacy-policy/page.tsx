@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getContactSettings } from "@/actions/contact";
+import { getContactSettings } from "@/lib/public-settings";
 import PageSeo, { BreadcrumbTrail } from "@/components/public/PageSeo";
 import { COMPANY_NAME, pageMetadata } from "@/lib/seo";
 

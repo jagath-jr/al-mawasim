@@ -1,7 +1,6 @@
 import { pageMetadata } from "@/lib/seo";
 import PageSeo from "@/components/public/PageSeo";
-import { getHomeSettings, getClientLogos } from "@/actions/home";
-import { getContactSettings } from "@/actions/contact";
+import { getHomeSettings, getClientLogos, getContactSettings } from "@/lib/public-settings";
 import { prisma } from "@/lib/prisma";
 import HomeClient from "./HomeClient";
 import { getOptimizedHeroSource } from "@/lib/home-hero";

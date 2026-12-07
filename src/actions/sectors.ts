@@ -1,5 +1,6 @@
 "use server";
 
+import { requireAdmin } from "@/lib/admin-authorization";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { deleteUploadedFile } from "@/lib/uploads";
@@ -8,13 +9,14 @@ import { deleteUploadedFile } from "@/lib/uploads";
 async function deleteImageFile(imageUrl: string | null) {
   try {
     await deleteUploadedFile(imageUrl);
-  } catch (error) {
-    console.error("Failed to delete uploaded file:", error);
+  } catch {
+    console.error("CMS media cleanup failed.");
   }
 }
 
 // 1. CREATE
 export async function createSector(data: { title: string; subtitle: string; description: string; image: string; isActive: boolean }) {
+  await requireAdmin();
   const lastSector = await prisma.sector.findFirst({ orderBy: { order: 'desc' } });
   const newOrder = lastSector ? lastSector.order + 1 : 0;
 
@@ -28,6 +30,7 @@ export async function createSector(data: { title: string; subtitle: string; desc
 
 // 2. UPDATE (With Old Image Deletion)
 export async function updateSector(id: string, data: { title: string; subtitle: string; description: string; image: string; isActive: boolean }) {
+  await requireAdmin();
   // Find the existing sector first to check if the image changed
   const existingSector = await prisma.sector.findUnique({ where: { id } });
 
@@ -44,6 +47,7 @@ export async function updateSector(id: string, data: { title: string; subtitle: 
 
 // 3. DELETE (With Image Deletion)
 export async function deleteSector(id: string) {
+  await requireAdmin();
   // Find the sector first so we know which image to delete
   const sector = await prisma.sector.findUnique({ where: { id } });
   
@@ -61,6 +65,7 @@ export async function deleteSector(id: string) {
 
 // 4. MOVE UP
 export async function moveSectorUp(id: string) {
+  await requireAdmin();
   const current = await prisma.sector.findUnique({ where: { id } });
   if (!current) return;
   const above = await prisma.sector.findFirst({ where: { order: { lt: current.order } }, orderBy: { order: 'desc' } });
@@ -76,6 +81,7 @@ export async function moveSectorUp(id: string) {
 
 // 5. MOVE DOWN
 export async function moveSectorDown(id: string) {
+  await requireAdmin();
   const current = await prisma.sector.findUnique({ where: { id } });
   if (!current) return;
   const below = await prisma.sector.findFirst({ where: { order: { gt: current.order } }, orderBy: { order: 'asc' } });

@@ -1,7 +1,7 @@
 "use server";
 
 import { cookies } from "next/headers";
-import { encrypt } from "@/lib/auth";
+import { adminSessionCookie, encrypt } from "@/lib/auth";
 import { redirect } from "next/navigation";
 
 export async function loginAction(formData: FormData) {
@@ -18,7 +18,7 @@ export async function loginAction(formData: FormData) {
     const session = await encrypt({ user: "admin", expires });
 
     // 3. Set a highly secure HTTP-Only SESSION cookie
-    (await cookies()).set("admin_session", session, { 
+    (await cookies()).set(adminSessionCookie, session, {
       // REMOVED 'expires' - This makes it a Session Cookie (deleted when browser closes)
       httpOnly: true, // Prevents JavaScript from reading the cookie (XSS protection)
       secure: process.env.NODE_ENV === "production", // Requires HTTPS in production
@@ -35,6 +35,6 @@ export async function loginAction(formData: FormData) {
 
 export async function logoutAction() {
   // Delete the cookie to securely log out
-  (await cookies()).delete("admin_session");
+  (await cookies()).delete(adminSessionCookie);
   redirect("/login");
 }

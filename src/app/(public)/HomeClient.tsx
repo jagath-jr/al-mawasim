@@ -175,7 +175,7 @@ export default function HomeClient({ homeSettings, optimizedHeroSource, contactS
           />
         </div>
         <div className="absolute inset-0 bg-[#00000079] mix-blend-multiply" style={{ backdropFilter: 'blur(var(--blur-amount, 2px))' }}></div>
-        <div className="relative z-10 w-full max-w-7xl mx-auto px-6 lg:px-12 grid lg:grid-cols-2 gap-12 items-center pt-24 pb-16">
+        <div className="relative z-10 w-full max-w-7xl mx-auto px-6 lg:px-12 grid lg:grid-cols-2 gap-12 items-center pt-[max(6rem,calc(var(--public-header-height,10rem)_-_1rem))] lg:pt-24 pb-16">
           <div ref={heroTextRef} className="text-[#FDFBF7] space-y-6">
             {/* SEO OPTIMIZATION: Dynamic H1 from CMS, with SEO-friendly fallback */}
             <h1 className="text-4xl md:text-5xl lg:text-5xl font-bold leading-tight drop-shadow-lg tracking-tight whitespace-pre-line">

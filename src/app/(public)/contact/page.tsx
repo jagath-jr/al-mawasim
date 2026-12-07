@@ -1,4 +1,4 @@
-import { getContactSettings } from "@/actions/contact";
+import { getContactSettings } from "@/lib/public-settings";
 import ContactClient from "./ContactClient";
 
 export const dynamic = "force-dynamic";

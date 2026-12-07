@@ -4,7 +4,7 @@ import FloatingWhatsApp from '@/components/public/FloatingWhatsApp';
 import BusinessSeo from '@/components/public/BusinessSeo';
 import ConversionLinks from '@/components/public/ConversionLinks';
 import type { Metadata } from 'next';
-import { getContactSettings } from '@/actions/contact';
+import { getContactSettings } from '@/lib/public-settings';
 import { getWhatsAppDestination } from '@/lib/whatsapp';
 
 export const metadata: Metadata = {

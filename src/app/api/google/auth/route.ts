@@ -1,22 +1,10 @@
 import { NextResponse } from "next/server";
-import { google } from "googleapis";
 
-export async function GET() {
-  const oauth2Client = new google.auth.OAuth2(
-    process.env.GOOGLE_CLIENT_ID,
-    process.env.GOOGLE_CLIENT_SECRET,
-    process.env.GOOGLE_REDIRECT_URI
-  );
-
-  const scopes = [
-    "https://www.googleapis.com/auth/drive.file",
-  ];
-
-  const authorizationUrl = oauth2Client.generateAuthUrl({
-    access_type: "offline",
-    scope: scopes,
-    prompt: "consent",
+// Legacy credential bootstrap is retired. Normal catalog operations use the
+// configured server-side refresh token and never invoke this route.
+export function GET() {
+  return NextResponse.json({ message: "Not found" }, {
+    status: 404,
+    headers: { "Cache-Control": "no-store" },
   });
-
-  return NextResponse.redirect(authorizationUrl);
 }

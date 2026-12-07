@@ -14,10 +14,28 @@ export default function NavbarClient({ settings }: { settings: ContactSettings }
 
   const pathname = usePathname();
   const isHome = pathname === '/';
+  const isServices = pathname === '/services';
+  const needsHeaderHeight = isHome || isServices;
 
   const headerRef = useRef<HTMLElement>(null);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
   const lastScrollY = useRef(0);
+
+  useEffect(() => {
+    const header = headerRef.current;
+    const layout = header?.parentElement;
+    if (!needsHeaderHeight || !header || !layout) return;
+
+    const updateAnchorOffset = () =>
+      layout.style.setProperty('--public-header-height', `${header.offsetHeight}px`);
+    updateAnchorOffset();
+    const observer = new ResizeObserver(updateAnchorOffset);
+    observer.observe(header);
+    return () => {
+      observer.disconnect();
+      layout.style.removeProperty('--public-header-height');
+    };
+  }, [needsHeaderHeight]);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -107,7 +125,7 @@ export default function NavbarClient({ settings }: { settings: ContactSettings }
   const isTransparent = isHome && !isScrolled && !isOpen;
 
   return (
-    <header ref={headerRef} className="w-full font-sans fixed top-0 left-0 z-50 transition-colors duration-300">
+    <header ref={headerRef} className={`w-full font-sans top-0 left-0 z-50 transition-colors duration-300 ${isServices ? 'sticky' : 'fixed'}`}>
 
       {/* Top Bar - Dynamic Data from CMS */}
       <div className="bg-[#1A1A1A] text-[#FDFBF7] text-xs sm:text-sm py-2.5 px-4 lg:px-12 flex flex-col sm:flex-row justify-between items-center gap-2 sm:gap-0 relative z-20 shadow-sm">
@@ -129,7 +147,7 @@ export default function NavbarClient({ settings }: { settings: ContactSettings }
 
       {/* Main Navigation Bar */}
       <nav
-        className={`py-3 px-6 lg:px-12 flex justify-between items-center transition-all duration-300 relative z-10 ${
+        className={`py-3 px-6 ${isServices ? 'lg:px-8 xl:px-12' : 'lg:px-12'} flex justify-between items-center transition-all duration-300 relative z-10 ${
           isTransparent
             ? 'border-transparent'
             : 'border-b border-[#C5A869]/20 shadow-sm'

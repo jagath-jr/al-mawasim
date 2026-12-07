@@ -146,31 +146,26 @@ useEffect(() => {
       </div>
 
       {/* HERO SECTION */}
-      <section className="relative w-full min-h-[300px] md:min-h-[400px] flex items-center pt-10 pb-10 md:pb-5">
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full flex flex-col md:flex-row justify-between items-start md:items-center">
-          <div className="space-y-4">
-            <span
-              data-hero-item
-              className="inline-block bg-[#C5A869]/80 backdrop-blur-sm text-[#1A1A1A] px-5 py-1.5 rounded-full text-sm font-semibold"
-            >
-              {heroData.tagline}
-            </span>
-            <h1
-              data-hero-item
-              className="text-4xl md:text-5xl lg:text-7xl font-semibold text-white tracking-wide"
-            >
-              {heroData.title}
-            </h1>
-          </div>
-
-          <div
+      <section className="relative flex min-h-[19rem] w-full items-center bg-black/60 pt-6 pb-16 md:min-h-[22rem] md:pt-10">
+        <div className="mx-auto w-full max-w-7xl space-y-4 px-4 sm:px-6 lg:px-8">
+          <span
             data-hero-item
-            className="mt-6 md:mt-0 text-white md:text-right max-w-md lg:max-w-lg"
+            className="inline-block bg-[#C5A869]/80 backdrop-blur-sm text-[#1A1A1A] px-5 py-1.5 rounded-full text-sm font-semibold"
           >
-            <p className="text-lg md:text-xl font-medium leading-snug drop-shadow-md text-gray-200">
-              {heroData.description}
-            </p>
-          </div>
+            {heroData.tagline}
+          </span>
+          <h1
+            data-hero-item
+            className="max-w-[22ch] text-[clamp(1.875rem,4.2vw,3.75rem)] leading-[1.12] font-semibold text-white"
+          >
+            {heroData.title}
+          </h1>
+          <p
+            data-hero-item
+            className="max-w-2xl text-base md:text-xl font-medium leading-snug text-gray-100"
+          >
+            {heroData.description}
+          </p>
         </div>
       </section>
 
@@ -251,7 +246,7 @@ useEffect(() => {
                     ? "grid grid-cols-1 lg:grid-cols-2 gap-10 items-center"
                     : ""
                 }
-                style={{ scrollMarginTop: "150px" }}
+                style={{ scrollMarginTop: "calc(var(--public-header-height, 150px) + 1rem)" }}
               >
                 {/* Main Row Layer */}
                 {hasSubCards ? (

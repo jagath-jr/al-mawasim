@@ -1,32 +1,13 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { decrypt } from "@/lib/auth";
+import { adminSessionCookie, getAdminStatus } from "@/lib/auth";
 
 export async function proxy(request: NextRequest) {
-  // We ONLY want to protect routes that start with "/admin"
-  if (request.nextUrl.pathname.startsWith("/admin")) {
-    
-    // 1. Check if the user has an admin_session cookie
-    const sessionCookie = request.cookies.get("admin_session")?.value;
-
-    // 2. If no cookie exists, redirect them instantly to /login
-    if (!sessionCookie) {
-      return NextResponse.redirect(new URL("/login", request.url));
-    }
-
-    // 3. If they have a cookie, decrypt it to make sure it's valid and hasn't been tampered with
-    const parsedSession = await decrypt(sessionCookie);
-
-    if (!parsedSession) {
-      // Token is invalid, expired, or fake -> Kick them out
-      return NextResponse.redirect(new URL("/login", request.url));
-    }
-
-    // 4. Everything is secure, allow them into the Admin panel!
-    return NextResponse.next();
+  if (request.nextUrl.pathname.startsWith("/admin") &&
+      await getAdminStatus(request.cookies.get(adminSessionCookie)?.value) !== 200) {
+    return NextResponse.redirect(new URL("/login", request.url));
   }
 
-  // Allow all public routes (like /, /about, /contact) to pass through normally
   return NextResponse.next();
 }
 

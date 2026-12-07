@@ -1,5 +1,6 @@
 "use server";
 
+import { requireAdmin } from "@/lib/admin-authorization";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { deleteUploadedFile } from "@/lib/uploads";
@@ -114,7 +115,12 @@ export async function sendContactEmail(formData: FormData) {
     `,
   };
 
-  await transporter.sendMail(mailOptions);
+  try {
+    await transporter.sendMail(mailOptions);
+  } catch {
+    console.error("Public enquiry delivery failed.");
+    throw new Error("Unable to send enquiry.");
+  }
   return { success: true };
 }
 
@@ -204,7 +210,12 @@ export async function sendQuoteEmail(formData: FormData) {
     `,
   };
 
-  await transporter.sendMail(mailOptions);
+  try {
+    await transporter.sendMail(mailOptions);
+  } catch {
+    console.error("Public enquiry delivery failed.");
+    throw new Error("Unable to send enquiry.");
+  }
   return { success: true };
 }
 
@@ -214,12 +225,13 @@ export async function sendQuoteEmail(formData: FormData) {
 async function deleteImageFile(imageUrl: string | null) {
   try {
     await deleteUploadedFile(imageUrl);
-  } catch (error) {
-    console.error("Failed to delete uploaded file:", error);
+  } catch {
+    console.error("CMS media cleanup failed.");
   }
 }
 
 export async function getContactSettings() {
+  await requireAdmin();
   const settings = await prisma.contactSettings.upsert({
     where: { id: "default" },
     update: {},
@@ -228,7 +240,8 @@ export async function getContactSettings() {
   return settings;
 }
 
-export async function updateContactSettings(data: any) {
+export async function updateContactSettings(data: Record<string, unknown>) {
+  await requireAdmin();
   const existing = await prisma.contactSettings.findUnique({ where: { id: "default" } });
   if (existing) {
     if (existing.heroImage !== data.heroImage) await deleteImageFile(existing.heroImage);

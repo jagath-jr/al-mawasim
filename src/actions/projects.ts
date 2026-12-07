@@ -1,5 +1,6 @@
 "use server";
 
+import { requireAdmin } from "@/lib/admin-authorization";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { deleteUploadedFile } from "@/lib/uploads";
@@ -8,12 +9,13 @@ import { deleteUploadedFile } from "@/lib/uploads";
 async function deleteImageFile(imageUrl: string | null) {
   try {
     await deleteUploadedFile(imageUrl);
-  } catch (error) {
-    console.error("Failed to delete uploaded file:", error);
+  } catch {
+    console.error("CMS media cleanup failed.");
   }
 }
 
 export async function createProject(data: { title: string; location: string; image: string; isActive: boolean }) {
+  await requireAdmin();
   const lastProject = await prisma.clientProject.findFirst({ orderBy: { order: 'desc' } });
   const newOrder = lastProject ? lastProject.order + 1 : 0;
 
@@ -26,6 +28,7 @@ export async function createProject(data: { title: string; location: string; ima
 }
 
 export async function updateProject(id: string, data: { title: string; location: string; image: string; isActive: boolean }) {
+  await requireAdmin();
   const existingProject = await prisma.clientProject.findUnique({ where: { id } });
   
   if (existingProject && existingProject.image !== data.image) {
@@ -38,6 +41,7 @@ export async function updateProject(id: string, data: { title: string; location:
 }
 
 export async function deleteProject(id: string) {
+  await requireAdmin();
   const project = await prisma.clientProject.findUnique({ where: { id } });
   await prisma.clientProject.delete({ where: { id } });
 
@@ -50,6 +54,7 @@ export async function deleteProject(id: string) {
 }
 
 export async function moveProjectUp(id: string) {
+  await requireAdmin();
   const current = await prisma.clientProject.findUnique({ where: { id } });
   if (!current) return;
   const above = await prisma.clientProject.findFirst({ where: { order: { lt: current.order } }, orderBy: { order: 'desc' } });
@@ -64,6 +69,7 @@ export async function moveProjectUp(id: string) {
 }
 
 export async function moveProjectDown(id: string) {
+  await requireAdmin();
   const current = await prisma.clientProject.findUnique({ where: { id } });
   if (!current) return;
   const below = await prisma.clientProject.findFirst({ where: { order: { gt: current.order } }, orderBy: { order: 'asc' } });

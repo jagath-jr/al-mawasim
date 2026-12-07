@@ -1,5 +1,173 @@
 # Production deployment and rollback
 
+## SEC-02–04 — local remediation, conditional deployment review
+
+FIX-09 still serves production on port 3209. The stopped SEO-09 release has
+none of SEC-01–04 and is not a deployment or rollback candidate. Nothing in
+this security batch was deployed. See [the operation inventory and tests](seo-audit.md#sec-0204-authorization-inventory-and-remediation).
+
+### Read-only OAuth exposure assessment
+
+- Scanned 24 Al Mawasim PM2 log files (mtime range 7 October–5 December 2026;
+  `root:root`, `0644`, under root's home), 30 Nginx logs (21 November–5
+  December retained access dates; `www-data:adm`, `0640`), 21 backup
+  log/JSONL files and two backup release/log archives (no internal application
+  log members in those archives). Backup root was `root:root`, `0700`.
+- **Zero affected files found:** no legacy token-log marker, detectable OAuth
+  token or client-secret material, or callback authorization code in retained
+  records. The retained Nginx access logs had no matching legacy OAuth requests.
+  No matching records were found in the queried PM2 service journal, which
+  returned no lines. No configured rsyslog forwarding rule was detected.
+  This does not establish that the callback never ran outside retention or
+  that there are no external copies. No raw logs or credentials were copied,
+  deleted, or printed.
+- No credential rotation is required **on this evidence alone**. The old
+  logging code remains on live FIX-09; retire or contain it promptly.
+
+### Owner-controlled Google Drive credential provisioning and incident response
+
+Normal CMS upload and deletion use a configured refresh token, not the retired
+browser endpoints. When provisioning is needed, use an owner-approved private
+OAuth tool following [Google's OAuth web-server flow](https://developers.google.com/identity/protocols/oauth2/web-server),
+[token handling guidance](https://developers.google.com/identity/protocols/oauth2/resources/best-practices)
+and [Drive scope guidance](https://developers.google.com/workspace/drive/api/guides/api-specific-auth).
+Use an explicitly registered private callback, validate one-use session-bound
+state, use PKCE where supported, and request offline access and the minimum
+`drive.file` scope. Verify the account, OAuth app and intended catalog folder,
+including visibility of existing managed PDFs. Never re-enable the public
+bootstrap or print/expose codes and tokens. Store the client secret and refresh
+token directly in restricted server secret storage.
+
+If credential material is later confirmed, preserve and restrict historical
+logs/backups and assess copies with the owner. Revoke exposed Google tokens or
+the associated grant and replace the affected refresh token; rotate the Google
+OAuth client secret only if that secret is exposed or Google requires it.
+Plan for grant revocation to affect related tokens. In a coordinated window
+verify replacement access to the correct folder, catalog PDF access and a
+disposable provider workflow with non-production data. Use updated secrets
+on all fallback releases; do not restore exposed values from old backups.
+Do not rotate unrelated JWT, SMTP or database secrets without evidence and
+approval. No credential actions were performed in this batch.
+
+### Approval-only containment and rollback
+
+If the secured release cannot ship promptly, consider exact path restrictions
+in the Al Mawasim vhost only for the two upload APIs (503), the legacy OAuth
+bootstrap and callback (404, omit query strings from the log for these paths),
+and the private catalog lookup (optional 503). Test normalized/trailing-slash
+paths, public images/catalogs, and public form behavior. Upload blocks pause
+image/PDF CMS operations; a catalog-lookup block pauses catalog editing;
+retiring the legacy OAuth routes does not interrupt configured Drive operations.
+None of these require blocking normal public image or catalog reads.
+
+CMS actions do not have unique ingress URLs that make them safe to block by
+path alone. Never block all Next.js Server Actions: the public contact and
+quote forms use them. An admin UI IP allowlist can reduce exposure but is not
+a substitute for action-level checks and cannot secure arbitrary action entry
+points. The narrow containment above is incomplete; if FIX-09 is the only
+fallback, obtain explicit approval for that residual risk before any cutover.
+
+Use a separately validated secured rollback build where possible. Before a
+fresh candidate: review source and newly added modules/tests, verify backups,
+revalidate production assets/local shared storage, test a Linux loopback build
+with real proxy headers and simulated provider dependencies, and verify the
+rollback plan. Preserve the production DB, uploads, current non-exposed
+secrets and `HOME_HERO_OPTIMIZATION=0`. If the approved fallback is FIX-09,
+prepare its upstream config with the upload and OAuth containment already in
+place; validate with `nginx -t`, reload gracefully, and verify endpoint
+containment and the public audit before declaring rollback healthy. No
+production changes or containment are authorized by this runbook.
+
+## SEC-01 — local hotfix, no production changes
+
+**Historical NO-GO for the SEC-01-only candidate.** SEC-01 closes the two upload-handler gaps in the local
+working tree. The stopped SEO-09 build predates the fix and must not be
+activated. Independent CMS mutation authorization and OAuth findings remain;
+see [the security audit](seo-audit.md#related-authorization-findings--release-blockers).
+
+Read-only production review found 13 upload HTTP 2xx responses in retained
+shared Nginx logs (27 November–5 December): ten image and three Drive requests.
+All 13 had the site's admin referrer, which is consistent with normal use but
+does not prove authentication. Logs also recorded two 400s and six Drive
+500s, and the live FIX-09 PM2 log had one Drive success marker. No matching
+Nginx upload error lines were found. The 63-file shared upload checksum manifest
+matched the prior verified snapshot. No anomalous success was identified from
+these records; shared logs, referrers, missing session evidence and lack of
+independent Drive audit evidence prevent ruling out abuse.
+
+### Temporary containment and security-aware rollback (approval required)
+
+If remediation cannot ship promptly, back up the live site configuration and
+add this location to the Al Mawasim HTTPS virtual host before any generic
+regex locations. Do **not** apply it to unrelated virtual hosts:
+
+```nginx
+location ~ ^/api/upload(?:-drive)?/?$ {
+    return 503;
+}
+```
+
+Validate with `nginx -t`, then reload gracefully. Check both endpoints return
+503, existing public images and catalog links remain readable, and the full SEO
+audit still passes. This blocks CMS image uploads and new/replacement catalog
+PDF uploads, including workflows that require them, but not public media reads.
+It does not contain the separate CMS mutation/OAuth findings. This containment
+has **not** been applied.
+
+For a later authorized cutover, archive the reviewed working tree (including
+`src/lib/upload-request.ts` and `scripts/test-upload-security.mjs`), verify
+fresh backups and checksums, build a new Linux loopback release, and preserve
+the production database, shared uploads, configured JWT secret and
+`HOME_HERO_OPTIMIZATION=0`. Revalidate auth, same-origin requests through the
+actual Nginx headers, CMS workflows with isolated dependencies, and all SEO,
+asset, responsive and conversion gates. Never send test files to production.
+
+Prefer a known healthy **secured** rollback release. If FIX-09 is the only
+healthy fallback, prepare and verify a site configuration pointing to
+`127.0.0.1:3209` **with both upload blocks already present**. If rollback is
+necessary, install that approved configuration as one switch, run `nginx -t`
+and only then reload gracefully. Verify FIX-09 serves public pages, both upload
+paths are blocked, and rerun the full public audit. Do not restore database
+contents, replace uploads, or switch back to an uncontained vulnerable release.
+
+## SEO-09 deployment attempt — 5 December 2026 (BLOCKED before cutover)
+
+FIX-09 remains live: `/var/www/al-mawasim-fix09-20261204-124858`,
+PM2 `almawasim-fix09-3209`, upstream `127.0.0.1:3209`, build
+`G5mTCkSQgKZ1nnphoyOdoT`. Nginx and saved PM2 state were unchanged.
+
+The private SEO-09 release at `/var/www/al-mawasim-seo09-20261205-063441`
+was built and tested as PM2 `almawasim-seo09-3210` on `127.0.0.1:3210`,
+build `J2DK9NKUvAFR9bfJbEy6T`. Both releases used
+`HOME_HERO_OPTIMIZATION=0`. Node 22.17.1, Prisma client generation (no
+migration), the Linux build, and native sharp 0.34.5 passed.
+
+Fresh protected backups are under `/root/almawasim-deploy-backups/seo09-20261205-063441`.
+Checksums passed for the previous release, environment, PostgreSQL dump,
+original uploads, Nginx config, and live/saved PM2 state. The release archive
+listing and upload archive comparison passed. The dump was listed and decoded
+without a restore. All 12 database table fingerprints and 63 original upload
+checksums matched after candidate validation. The 196-entry reviewed source
+archive matched the working tree locally; SHA-256
+`c8ef2887562871047eee1011d08c00b4dd40d9cedd067fa348621b67eb20c08f`
+was verified again on the host.
+
+Both the private candidate and unchanged public site passed the complete SEO
+audit (nine pages, 62 image references, zero core failures and zero missing
+assets). The admin page redirect check passed. The separate admin-write
+authorization check blocked cutover: source review found no session guards in
+the upload handlers, and empty unauthenticated requests reached both handlers
+on FIX-09 and the candidate. No file was submitted or written. Nginx was not
+reloaded; the private candidate was stopped after testing without saving it to
+PM2 startup state. Its release directory and all backups were retained.
+
+No SEO-09 rollback is needed: traffic never left FIX-09. For a future authorized
+cutover, recheck FIX-09 health, take a fresh pre-cutover copy of this site's
+Nginx configuration, and keep port 3209 online. Restore that copy on failure,
+run `nginx -t`, gracefully reload Nginx, and rerun
+`node /var/www/al-mawasim-fix09-20261204-124858/scripts/audit-seo.mjs https://almawasim.ae`
+using Node 22. Do not restore the database or replace uploads for an app rollback.
+
 ## FIX-09 current production release — 4 December 2026
 
 **Deployed and verified.** After SSH authentication was restored, Nginx switched

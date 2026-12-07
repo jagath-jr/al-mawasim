@@ -1,5 +1,6 @@
 "use server";
 
+import { requireAdmin } from "@/lib/admin-authorization";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { deleteUploadedFile } from "@/lib/uploads";
@@ -7,20 +8,22 @@ import { deleteUploadedFile } from "@/lib/uploads";
 async function deleteImageFile(imageUrl: string | null) {
   try {
     await deleteUploadedFile(imageUrl);
-  } catch (error) {
-    console.error("Failed to delete uploaded file:", error);
+  } catch {
+    console.error("CMS media cleanup failed.");
   }
 }
 
 export async function getAboutSettings() {
-  let settings = await prisma.aboutSettings.findUnique({ where: { id: "default" } });
-  if (!settings) {
-    settings = await prisma.aboutSettings.create({ data: { id: "default" } });
-  }
-  return settings;
+  await requireAdmin();
+  return prisma.aboutSettings.upsert({
+    where: { id: "default" },
+    update: {},
+    create: { id: "default" },
+  });
 }
 
-export async function updateAboutSettings(data: any) {
+export async function updateAboutSettings(data: Record<string, unknown>) {
+  await requireAdmin();
   const existing = await prisma.aboutSettings.findUnique({ where: { id: "default" } });
 
   if (existing) {

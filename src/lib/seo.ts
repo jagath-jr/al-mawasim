@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 
 export const SITE_URL = "https://almawasim.ae";
 export const COMPANY_NAME = "AL MAWASIM DECOR & CURTAINS LLC";
+export const SITE_NAME = "Al Mawasim Decor & Curtains";
 export const BUSINESS_ID = `${SITE_URL}/#store`;
 
 export const publicPages = {
   "/": {
     label: "Home",
-    title: "Curtains, Blinds & Interior Decor Abu Dhabi",
-    description: "Explore custom curtains, motorized blinds, flooring, wallpaper and upholstery from Al Mawasim Decor & Curtains in Abu Dhabi. Request a consultation.",
+    title: "Curtains & Blinds Shop in Abu Dhabi",
+    description: "Custom curtains, blinds, flooring, wallpaper and upholstery across Abu Dhabi. Visit our MBZ City showroom or request a free quote with Al Mawasim.",
     schemaType: "WebPage",
   },
   "/about": {
@@ -85,7 +86,7 @@ export function pageMetadata(path: PublicPath): Metadata {
       title,
       description: page.description,
       url: absoluteUrl(path),
-      siteName: COMPANY_NAME,
+      siteName: SITE_NAME,
       locale: "en_AE",
       type: "website",
       images: [image],

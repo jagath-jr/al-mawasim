@@ -1,5 +1,6 @@
 "use server";
 
+import { requireAdmin } from "@/lib/admin-authorization";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { deleteUploadedFile } from "@/lib/uploads";
@@ -8,8 +9,8 @@ import { deleteUploadedFile } from "@/lib/uploads";
 async function deleteImageFile(imageUrl: string | null) {
   try {
     await deleteUploadedFile(imageUrl);
-  } catch (error) {
-    console.error("Failed to delete uploaded file:", error);
+  } catch {
+    console.error("CMS media cleanup failed.");
   }
 }
 
@@ -23,6 +24,7 @@ export async function createService(data: {
   subSectionTitle: string; 
   isActive: boolean;
 }) {
+  await requireAdmin();
   await prisma.service.create({
     data: {
       title: data.title,
@@ -49,6 +51,7 @@ export async function updateService(id: string, data: {
   subSectionTitle: string; 
   isActive: boolean;
 }) {
+  await requireAdmin();
   // Find the existing service first to check if the main image changed
   const existingService = await prisma.service.findUnique({ where: { id } });
 
@@ -77,6 +80,7 @@ export async function updateService(id: string, data: {
 
 // 3. DELETE A SERVICE (And all its sub-card images)
 export async function deleteService(id: string) {
+  await requireAdmin();
   // Find the service AND its sub-cards so we know which physical files to delete
   const service = await prisma.service.findUnique({ 
     where: { id },
@@ -108,6 +112,7 @@ export async function deleteService(id: string) {
 
 // 4. ADD A SUB-CARD
 export async function addSubCard(serviceId: string, data: { title: string; desc: string; img: string }) {
+  await requireAdmin();
   await prisma.subCard.create({
     data: {
       title: data.title,
@@ -123,6 +128,7 @@ export async function addSubCard(serviceId: string, data: { title: string; desc:
 
 // 5. DELETE A SUB-CARD
 export async function deleteSubCard(id: string, serviceId: string) {
+  await requireAdmin();
   // Find the sub-card first to get its image URL
   const subCard = await prisma.subCard.findUnique({ where: { id } });
 

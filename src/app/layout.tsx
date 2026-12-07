@@ -2,14 +2,14 @@ import "./globals.css";
 import type { Metadata } from "next";
 import Script from "next/script";
 import JsonLd from "@/components/public/JsonLd";
-import { BUSINESS_ID, COMPANY_NAME, SITE_URL } from "@/lib/seo";
+import { BUSINESS_ID, COMPANY_NAME, SITE_NAME, SITE_URL } from "@/lib/seo";
 
 const GA_ID = "G-KZ5T18MZCF";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: COMPANY_NAME, template: "%s | Al Mawasim" },
-  applicationName: COMPANY_NAME,
+  applicationName: SITE_NAME,
   authors: [{ name: COMPANY_NAME }],
   creator: COMPANY_NAME,
   publisher: COMPANY_NAME,
@@ -38,8 +38,8 @@ export default function RootLayout({
           "@context": "https://schema.org",
           "@type": "WebSite",
           "@id": `${SITE_URL}/#website`,
-          name: COMPANY_NAME,
-          alternateName: ["Al Mawasim", "Al Mawasim Decor & Curtains", "المواسم للستائر والديكور"],
+          name: SITE_NAME,
+          alternateName: "Al Mawasim",
           url: `${SITE_URL}/`,
           inLanguage: "en-AE",
           publisher: { "@id": BUSINESS_ID },

@@ -1,5 +1,6 @@
 "use server";
 
+import { requireAdmin } from "@/lib/admin-authorization";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { deleteUploadedFile } from "@/lib/uploads";
@@ -8,8 +9,8 @@ import { deleteUploadedFile } from "@/lib/uploads";
 async function deleteImageFile(imageUrl: string | null) {
   try {
     await deleteUploadedFile(imageUrl);
-  } catch (error) {
-    console.error("Failed to delete uploaded file:", error);
+  } catch {
+    console.error("CMS media cleanup failed.");
   }
 }
 
@@ -19,6 +20,7 @@ export async function createGalleryImage(data: {
   imageUrl: string;
   isPublished: boolean;
 }) {
+  await requireAdmin();
   const currentCount = await prisma.project.count();
   if (currentCount >= 18) throw new Error("GALLERY_FULL");
 
@@ -40,6 +42,7 @@ export async function updateGalleryImage(id: string, data: {
   imageUrl: string;
   isPublished: boolean;
 }) {
+  await requireAdmin();
   // Find the existing gallery image first
   const existingProject = await prisma.project.findUnique({ where: { id } });
 
@@ -57,6 +60,7 @@ export async function updateGalleryImage(id: string, data: {
 }
 
 export async function deleteGalleryImage(id: string) {
+  await requireAdmin();
   // Find the gallery image first so we know which physical file to delete
   const project = await prisma.project.findUnique({ where: { id } });
   
@@ -74,6 +78,7 @@ export async function deleteGalleryImage(id: string) {
 
 // Moves an image UP in the gallery (lower order number)
 export async function moveImageUp(id: string) {
+  await requireAdmin();
   const current = await prisma.project.findUnique({ where: { id } });
   if (!current) return;
 
@@ -94,6 +99,7 @@ export async function moveImageUp(id: string) {
 
 // Moves an image DOWN in the gallery (higher order number)
 export async function moveImageDown(id: string) {
+  await requireAdmin();
   const current = await prisma.project.findUnique({ where: { id } });
   if (!current) return;
 
@@ -114,6 +120,7 @@ export async function moveImageDown(id: string) {
 
 // 🛠️ Fixes the database ordering by assigning proper sequential numbers
 export async function fixImageOrdering() {
+  await requireAdmin();
   // Fetch all images ordered by when they were created
   const allImages = await prisma.project.findMany({
     orderBy: { createdAt: 'asc' }
