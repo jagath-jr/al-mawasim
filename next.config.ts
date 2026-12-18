@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { PHASE_DEVELOPMENT_SERVER, PHASE_PRODUCTION_BUILD } from "next/constants";
+import { getLegacyServiceRedirects } from "./src/lib/service-urls";
 import {
   bundledHero,
   heroSourcePath,
@@ -19,7 +20,7 @@ const nextConfig = (phase: string): NextConfig => {
         has: [{ type: "host", value: "www.almawasim.ae" }],
         destination: "https://almawasim.ae/:path*",
         permanent: true,
-      }];
+      }, ...getLegacyServiceRedirects()];
     },
     images: {
       // The image component's global option is compiled into the bundle. Keep

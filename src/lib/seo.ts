@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 
 export const SITE_URL = "https://almawasim.ae";
-export const COMPANY_NAME = "AL MAWASIM DECOR & CURTAINS LLC";
+export { COMPANY_NAME } from "./business-info";
 export const SITE_NAME = "Al Mawasim Decor & Curtains";
 export const BUSINESS_ID = `${SITE_URL}/#store`;
+export const SOCIAL_PREVIEW_PATH = "/og-image-v2.jpg";
 
 export const publicPages = {
   "/": {
@@ -72,7 +73,7 @@ export function pageMetadata(path: PublicPath): Metadata {
   const page = publicPages[path];
   const title = `${page.title} | Al Mawasim`;
   const image = {
-    url: absoluteUrl("/og-image.jpg"),
+    url: absoluteUrl(SOCIAL_PREVIEW_PATH),
     width: 1200,
     height: 630,
     alt: "Al Mawasim Decor & Curtains in Abu Dhabi",

@@ -2,6 +2,7 @@
 
 import { requireAdmin } from "@/lib/admin-authorization";
 import { prisma } from "@/lib/prisma";
+import { contactSettingsDefaults } from "@/lib/public-settings";
 import { revalidatePath } from "next/cache";
 import { deleteUploadedFile } from "@/lib/uploads";
 import nodemailer from "nodemailer";
@@ -235,7 +236,7 @@ export async function getContactSettings() {
   const settings = await prisma.contactSettings.upsert({
     where: { id: "default" },
     update: {},
-    create: { id: "default" },
+    create: contactSettingsDefaults,
   });
   return settings;
 }
@@ -250,7 +251,7 @@ export async function updateContactSettings(data: Record<string, unknown>) {
   await prisma.contactSettings.upsert({
     where: { id: "default" },
     update: data,
-    create: { id: "default", ...data },
+    create: { ...contactSettingsDefaults, ...data },
   });
   revalidatePath("/contact");
   revalidatePath("/admin/contact");

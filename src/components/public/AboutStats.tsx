@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import { Mail, Phone, Calculator } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { DEFAULT_BUSINESS_CONTACT } from '@/lib/business-info';
 
 if (typeof window !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger);
@@ -219,7 +220,7 @@ export default function AboutStats() {
             <Mail className="text-white group-hover:scale-110 transition-transform duration-300" size={40} strokeWidth={1.5} />
             <div>
               <p className="text-sm text-gray-400 mb-1">Email Us</p>
-              <p className="font-semibold tracking-wide text-sm lg:text-base text-gray-100">info@almawasimdecor.com</p>
+              <p className="font-semibold tracking-wide text-sm lg:text-base text-gray-100">{DEFAULT_BUSINESS_CONTACT.email}</p>
             </div>
           </div>
 
@@ -233,8 +234,7 @@ export default function AboutStats() {
             </div>
             <div>
               <p className="text-sm text-gray-400 mb-1">Emergency Service</p>
-              <p className="font-semibold tracking-wide text-sm lg:text-base text-white">Call  +971 56 677 3793</p>
-              <p className="font-semibold tracking-wide text-sm lg:text-base text-white">Call +971 55 521 8804 </p>
+              <p className="font-semibold tracking-wide text-sm lg:text-base text-white">Call {DEFAULT_BUSINESS_CONTACT.phone1}</p>
             </div>
           </div>
 

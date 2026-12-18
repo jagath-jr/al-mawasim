@@ -5,6 +5,9 @@ import Image from "@/components/SiteImage";
 import { Palette } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { getServiceSectionId } from "@/lib/service-urls";
+
+const sectionScrollMargin = "calc(var(--public-header-height, 150px) + 1rem)";
 
 // ========================================
 // 1. DATA TYPES (Matching Prisma Schema)
@@ -185,6 +188,7 @@ useEffect(() => {
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 space-y-24">
           {servicesData.map((section) => {
+            const sectionId = getServiceSectionId(section.id);
             const hasSubCards = section.subCards && section.subCards.length > 0;
             const isResponsiveTextLeft = section.layout === "textLeftResponsive";
             const isImageLeft = section.layout === "imageLeft";
@@ -239,15 +243,18 @@ useEffect(() => {
             return (
               <section
                 key={section.id}
-                id={section.id}
+                id={sectionId}
                 aria-labelledby={`service-title-${section.id}`}
                 className={
                   !hasSubCards
-                    ? "grid grid-cols-1 lg:grid-cols-2 gap-10 items-center"
-                    : ""
+                    ? "relative grid grid-cols-1 lg:grid-cols-2 gap-10 items-center"
+                    : "relative"
                 }
-                style={{ scrollMarginTop: "calc(var(--public-header-height, 150px) + 1rem)" }}
+                style={{ scrollMarginTop: sectionScrollMargin }}
               >
+                {sectionId !== section.id && (
+                  <span id={section.id} aria-hidden="true" className="absolute top-0 start-0" style={{ scrollMarginTop: sectionScrollMargin }} />
+                )}
                 {/* Main Row Layer */}
                 {hasSubCards ? (
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center mb-12">

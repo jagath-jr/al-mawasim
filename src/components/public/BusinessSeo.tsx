@@ -1,15 +1,15 @@
-import { prisma } from "@/lib/prisma";
-import { absoluteUrl, BUSINESS_ID, COMPANY_NAME, SITE_NAME } from "@/lib/seo";
+import type { ContactSettings } from "@prisma/client";
+import { BUSINESS_HOURS, isConfirmedBusinessSchedule, isShowroomAddress, SHOWROOM_ADDRESS } from "@/lib/business-info";
+import { absoluteUrl, BUSINESS_ID, COMPANY_NAME, SITE_NAME, SOCIAL_PREVIEW_PATH } from "@/lib/seo";
 import JsonLd from "./JsonLd";
 
-export default async function BusinessSeo() {
-  // Read the same CMS contact record displayed in the header/footer. Do not
-  // publish guessed coordinates, opening hours, prices, or payment methods.
-  const settings = await prisma.contactSettings.findUnique({ where: { id: "default" } });
-  if (!settings) return null;
+export default async function BusinessSeo({ settings }: { settings: Promise<ContactSettings> }) {
+  const contact = await settings;
+  const streetAddress = contact.address.trim();
+  const address = isShowroomAddress(streetAddress) ? SHOWROOM_ADDRESS : { streetAddress };
 
-  const sameAs = [settings.instagram, settings.facebook, settings.tiktok,
-    settings.youtube, settings.linkedin, settings.xUrl].filter((url) => /^https?:\/\//i.test(url));
+  const sameAs = [contact.instagram, contact.facebook, contact.tiktok,
+    contact.youtube, contact.linkedin, contact.xUrl].filter((url) => /^https?:\/\//i.test(url));
 
   return <JsonLd data={{
     "@context": "https://schema.org",
@@ -18,15 +18,20 @@ export default async function BusinessSeo() {
     name: COMPANY_NAME,
     alternateName: SITE_NAME,
     url: absoluteUrl("/"),
-    image: absoluteUrl("/og-image.jpg"),
+    image: absoluteUrl(SOCIAL_PREVIEW_PATH),
     logo: absoluteUrl("/AL MAWASIM LOGO (1).png"),
-    telephone: settings.phone1.trim(),
-    email: settings.email.trim(),
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: settings.address.trim(),
-      addressCountry: "AE",
-    },
+    telephone: contact.phone1.replace(/[^+\d]/g, ""),
+    email: contact.email.trim(),
+    ...(streetAddress ? { address: { "@type": "PostalAddress", ...address } } : {}),
+    // Omit structured hours when the CMS contains an unrecognized schedule.
+    ...(isConfirmedBusinessSchedule(contact.workingHours) ? {
+      openingHoursSpecification: {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: BUSINESS_HOURS.dayOfWeek,
+        opens: BUSINESS_HOURS.opens,
+        closes: BUSINESS_HOURS.closes,
+      },
+    } : {}),
     areaServed: { "@type": "City", name: "Abu Dhabi" },
     sameAs,
   }} />;

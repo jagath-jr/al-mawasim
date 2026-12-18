@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { DEFAULT_BUSINESS_CONTACT } from '@/lib/business-info';
 
 const WhatsAppIcon = ({ size = 24 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" stroke="none">
@@ -10,7 +11,7 @@ export default function FloatingWhatsApp() {
   return (
     <div className="fixed bottom-6 right-6 z-50">
       <Link
-        href="https://wa.me/971566773793?text=Hello!%20I%20am%20interested%20in%20your%20services.%20I%20found%20you%20through%20your%20website"
+        href={`${DEFAULT_BUSINESS_CONTACT.whatsapp}?text=Hello!%20I%20am%20interested%20in%20your%20services.%20I%20found%20you%20through%20your%20website`}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Contact us on WhatsApp"

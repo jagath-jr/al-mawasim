@@ -1,9 +1,10 @@
 import "server-only";
 import type { AboutSettings, ContactSettings, HomeSettings } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { COMPANY_NAME, DEFAULT_BUSINESS_CONTACT } from "@/lib/business-info";
 
-// Keep these fallbacks aligned with the Prisma defaults. Public rendering must
-// not initialize missing rows; the CMS can still initialize them on sign-in.
+// Public rendering must not initialize missing rows. The CMS uses explicit
+// contact defaults instead of relying on legacy database column defaults.
 const defaultHomeSettings = {
   id: "default",
   heroImage: "/herobg-img.webp",
@@ -29,7 +30,7 @@ const defaultAboutSettings = {
   heroSubtitle: "Premium Curtains, Blinds & Interior Solutions Abu Dhabi",
   welcomeBadge: "Welcome",
   welcomeTitle: "Professional Curtains, Flooring & Wallpaper Services in Abu Dhabi",
-  welcomeText: "Welcome to AL MAWASIM DECOR & CURTAINS LLC...",
+  welcomeText: `Welcome to ${COMPANY_NAME}...`,
   gridImage1: "/about-us/aboutus-Welcome-img01.webp",
   gridImage2: "/about-us/aboutus-Welcome-img02.webp",
   statsProjects: 500,
@@ -48,30 +49,26 @@ export async function getAboutSettings() {
   return (await prisma.aboutSettings.findUnique({ where: { id: "default" } })) ?? defaultAboutSettings;
 }
 
-const defaultContactSettings = {
+export const contactSettingsDefaults = {
   id: "default",
   heroImage: "/contact/bg-contact.webp",
   officeImage: "/contact/leftcontact.webp",
   formTitle: "Need Curtains, Blinds & Flooring Solutions in Abu Dhabi?",
   formText: "AL MAWASIM DECOR & CURTAINS provides custom curtains...",
-  address: "Al Mawasim Decor\nBusiness Bay, Dubai, UAE",
-  email: "info@almawasimdecor.com",
-  phone1: "+971 56 677 3793",
-  phone2: "+971 55 521 8804",
-  workingHours: "Mon - Fri 08.00 - 18.00",
+  ...DEFAULT_BUSINESS_CONTACT,
   footerText: "AL MAWASIM DECOR & CURTAINS provides custom curtains, roller blinds, zebra blinds, vertical blinds, Venetian blinds, motorized curtains, SPC flooring, laminate flooring, wallpaper installation, and sofa upholstery services across Abu Dhabi, UAE.",
-  whatsapp: "https://wa.me/971566773793",
   instagram: "https://www.instagram.com/almawasimdecore_curtains",
   facebook: "https://www.facebook.com/share/1E6L4Dd9i8/",
   tiktok: "https://www.tiktok.com/@almawasimdecore_curtains",
   youtube: "https://youtube.com/@almawasimdecoreandcurtains-llc",
   linkedin: "https://www.linkedin.com/in/almawasim-curtains-7737b5394",
   xUrl: "https://x.com/almawasim7737",
-  updatedAt: new Date(0),
-} satisfies ContactSettings;
+} satisfies Omit<ContactSettings, "updatedAt">;
+
+const defaultContactSettings = { ...contactSettingsDefaults, updatedAt: new Date(0) };
 
 export async function getContactSettings() {
-  return (await prisma.contactSettings.findUnique({ where: { id: "default" } })) ?? defaultContactSettings;
+  return (await prisma.contactSettings.findUnique({ where: { id: contactSettingsDefaults.id } })) ?? defaultContactSettings;
 }
 
 export async function getClientLogos() {

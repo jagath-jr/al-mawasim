@@ -4,9 +4,10 @@ import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import type { ContactSettings } from "@prisma/client";
 import { usePathname } from 'next/navigation';
-import { Phone, MapPin, Mail } from 'lucide-react';
+import { Clock, Phone, MapPin, Mail } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { getServiceHref } from '@/lib/service-urls';
 
 
 // --- SVGs ---
@@ -102,6 +103,17 @@ export default function FooterClient({ settings, serviceLinks }: { settings: Con
                 </Link>
               ))}
             </div>
+            <a
+              href="https://whatsapp.com/channel/0029Vb6vHSWDuMRY16iX0G0s"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Follow our WhatsApp Channel (opens in a new tab)"
+              title="Follow our WhatsApp Channel"
+              className="mt-4 inline-flex min-h-9 items-center gap-2 self-center text-sm text-gray-300 hover:text-[#C5A869] transition-colors md:self-start"
+            >
+              <span aria-hidden="true" className="shrink-0 text-[#C5A869]"><WhatsAppIcon size={16} /></span>
+              Follow our WhatsApp Channel
+            </a>
           </div>
 
           <div ref={(el) => { columnsRef.current[1] = el; }} className="text-center md:text-left">
@@ -122,7 +134,7 @@ export default function FooterClient({ settings, serviceLinks }: { settings: Con
             <h3 className="text-[#C5A869] font-medium text-lg mb-6">Our Services</h3>
             <ul className="space-y-3 text-gray-300 text-sm inline-block text-left">
               {serviceLinks.map((service) => (
-                <li key={service.id}><Link href={`/services#${service.id}`} className="hover:text-white transition-colors flex items-center gap-3 group"><span className="w-1 h-1 rounded-full bg-[#C5A869] opacity-70 group-hover:opacity-100 transition-opacity" />{service.title}</Link></li>
+                <li key={service.id}><Link href={getServiceHref(service.id)} className="hover:text-white transition-colors flex items-center gap-3 group"><span className="w-1 h-1 rounded-full bg-[#C5A869] opacity-70 group-hover:opacity-100 transition-opacity" />{service.title}</Link></li>
               ))}
             </ul>
           </div>
@@ -137,6 +149,16 @@ export default function FooterClient({ settings, serviceLinks }: { settings: Con
                 <p><a href={`tel:${settings.phone1.replace(/[^+\d]/g, "")}`}>{settings.phone1}</a></p>
                 {settings.phone2 && <p><a href={`tel:${settings.phone2.replace(/[^+\d]/g, "")}`}>{settings.phone2}</a></p>}
               </div>
+            </div>
+
+            <div className="flex flex-col gap-3">
+              <div className="flex items-center justify-center md:justify-start gap-2 text-white font-medium">
+                <Clock size={16} aria-hidden="true" className="text-[#C5A869] shrink-0" />
+                <h3 className="text-base font-medium">Opening Hours</h3>
+              </div>
+              <p className="text-gray-300 text-sm pl-0 md:pl-6 whitespace-pre-line">
+                {settings.workingHours}
+              </p>
             </div>
 
             <div className="group cursor-pointer flex flex-col gap-3">

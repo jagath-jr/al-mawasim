@@ -26,7 +26,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
 
   return (
     <div className="min-h-screen flex flex-col">
-      <BusinessSeo />
+      <BusinessSeo settings={settings} />
       <ConversionLinks />
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-[#FDFBF7] focus:px-5 focus:py-3 focus:text-[#1A1A1A]">
         Skip to content

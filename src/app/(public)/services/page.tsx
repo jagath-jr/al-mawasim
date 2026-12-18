@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import ServicesClient from "./ServicesClient";
 import JsonLd from "@/components/public/JsonLd";
 import { absoluteUrl, BUSINESS_ID, itemList } from "@/lib/seo";
+import { getServiceHref } from "@/lib/service-urls";
 
 // Force Next.js to fetch fresh data dynamically (optional but good for a CMS)
 export const dynamic = "force-dynamic";
@@ -28,10 +29,10 @@ export default async function ServicesPage() {
 
   const jsonLd = itemList("/services", dbServices.map((service) => ({
         "@type": "Service",
-        "@id": absoluteUrl(`/services#${service.id}`),
+        "@id": absoluteUrl(getServiceHref(service.id)),
         name: service.title,
         description: service.description,
-        url: absoluteUrl(`/services#${service.id}`),
+        url: absoluteUrl(getServiceHref(service.id)),
         ...(service.image
           ? { image: absoluteUrl(service.image) }
           : {}),

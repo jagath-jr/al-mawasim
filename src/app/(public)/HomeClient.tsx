@@ -9,6 +9,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { sendQuoteEmail } from '@/actions/contact';
 import { trackEvent } from '@/lib/analytics';
+import { getServiceHref } from '@/lib/service-urls';
 
 
 export default function HomeClient({ homeSettings, optimizedHeroSource, contactSettings, logos, services }: { homeSettings: HomeSettings; optimizedHeroSource: string | null; contactSettings: ContactSettings; logos: ClientLogo[]; services: Service[] }) {
@@ -224,7 +225,7 @@ export default function HomeClient({ homeSettings, optimizedHeroSource, contactS
                 <h2 className="text-[#1A1A1A] text-xl font-bold mb-4">{service.title}</h2>
                 <p className="text-gray-600 text-sm mb-8 flex-grow leading-relaxed line-clamp-3">{service.description}</p>
                 {/* SEO OPTIMIZATION: Descriptive Anchor Text */}
-                <Link href={`/services#${service.id}`} className="w-full text-center block py-3 bg-[#C5A869] hover:bg-[#9C7C3E] text-[#1A1A1A] hover:text-white font-medium rounded-md text-sm transition-colors shadow-sm">
+                <Link href={getServiceHref(service.id)} className="w-full text-center block py-3 bg-[#C5A869] hover:bg-[#9C7C3E] text-[#1A1A1A] hover:text-white font-medium rounded-md text-sm transition-colors shadow-sm">
                   Explore {service.title} Services
                 </Link>
               </div>

@@ -55,6 +55,7 @@ test("CMS and retired OAuth boundaries", async (t) => {
   let driveParent = "isolated-folder";
   let providerFailure = false;
   const calls = [];
+  const contactUpserts = [];
   const previous = "/uploads/original.png";
   const record = {
     id: "current", order: 1, subCards: [{ img: previous }],
@@ -68,8 +69,9 @@ test("CMS and retired OAuth boundaries", async (t) => {
     get: (_, model) => model === "$transaction"
       ? async () => calls.push(["db", "$transaction"])
       : new Proxy({}, {
-        get: (_, method) => async () => {
+        get: (_, method) => async (...args) => {
           calls.push(["db", model, method]);
+          if (model === "contactSettings" && method === "upsert") contactUpserts.push(args[0]);
           if (method === "count") return 1;
           if (method === "findMany") return [record, neighbor];
           if (method === "findFirst") return neighbor;
@@ -182,6 +184,25 @@ test("CMS and retired OAuth boundaries", async (t) => {
       headers: token ? { cookie: adminSessionCookie + "=" + token } : {},
     });
   }
+
+  await t.test("contact initialization bypasses the obsolete database defaults", async () => {
+    cookie = admin;
+    const contact = load("actions/contact");
+    await contact.getContactSettings();
+    assert.deepEqual(contactUpserts.at(-1).update, {});
+    await contact.updateContactSettings({ heroImage: previous, officeImage: previous });
+
+    for (const { create } of contactUpserts.slice(-2)) {
+      assert.equal(create.id, "default");
+      assert.equal(create.email, "almawasimdecorcurtain@gmail.com");
+      assert.equal(create.phone1, "+971 56 677 3793");
+      assert.equal(create.phone2, "");
+      assert.equal(create.whatsapp, "https://wa.me/971566773793");
+      assert.equal(create.workingHours, "Monday–Sunday: 8:00 AM–10:00 PM");
+      assert.match(create.address, /^Building 99, Shop 3, .* ME10, Abu Dhabi, UAE/);
+      assert.match(create.address, /Behind Kallayi Palace Restaurant/);
+    }
+  });
 
   await t.test("CMS catalog lookup is private and public settings reads never write", async () => {
     const { GET } = load("app/api/catalog-data/route");
